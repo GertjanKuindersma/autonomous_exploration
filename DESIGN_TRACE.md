@@ -159,3 +159,22 @@ With γ = 1, the TD target `y = r + V(o')` (Eq. 21) accumulates these over up to
 ### 10.4 Not used
 
 The LSDRL and ARiADNE finish bonus (`+20` when all utilities are zero) is not in Zhao's equation, so it is left out.
+
+## 11. Training environment: map mode (flag `--map-mode`)
+
+**What the paper says.** Sec. 4: "The training environment used a simulated uneven-terrain scenario with dimensions of 64 m × 64 m, as shown in Fig. 5. At the beginning of each training episode, the robot started from a random position within the traversable area of the environment." The paper therefore trains on one fixed scene and randomises only the start. Its generalisation test uses four other scenes (Sec. 4.1, not used for training).
+
+**Two modes (`exploration/train.py`).**
+
+| Mode | Map | Start | Source |
+|---|---|---|---|
+| `fixed` | one map, `--seed`, for every episode | random traversable cell per episode | PAPER (Sec. 4) |
+| `per-episode` | map seed `--seed + k` in episode k | from the map generator (`TerrainSim.start`) | our previous default; not in the paper |
+
+- **Default.** `fixed` with `--paper`, `per-episode` otherwise. `--map-mode` overrides either. The resolved mode is written to `config.json`.
+- **Start rule (`exploration/terrain.py` `sample_start`).** The paper says "random position within the traversable area". Our rule draws a cell whose 5 × 5 neighbourhood lies in the largest traversable component, the same rule the map generator uses for its start. ASSUMPTION for the exact neighbourhood.
+- **Logging.** `episodes.csv` records `map_seed`, `start_x`, `start_y` and `return` per episode, so the mode can be checked from the output.
+
+**Why it matters.** A fixed map may make the policy overfit one scene. A new map every episode gives more variety, which may generalise better, but it departs from what the paper describes. The paper's generalisation check uses separate scenes, so the held-out evaluation (`python -m exploration.analyze evaluate`, maps 100–109 by default) is the comparable measure in either mode.
+
+**Runs so far.** `runs/Nov29` was trained before the flag existed. Its `episodes.csv` has `map_seed` 0–99, so it used per-episode maps. Its `config.json` has no `map_mode` entry.

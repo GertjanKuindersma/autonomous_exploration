@@ -120,3 +120,17 @@ def generate_terrain(seed=0, size=64, z_std=1.3, s_t=30.0, r_t=0.03, mu=0.5,
     cand = np.argwhere(inner)
     sy, sx = cand[int(rng.integers(len(cand)))]
     return m, occ, (int(sx), int(sy))
+
+
+def sample_start(m, rng):
+    """Random start cell on a fixed map. Same rule as generate_terrain: the cell and its 5x5
+    neighbourhood lie in the largest traversable component. Used for the paper's fixed-map training
+    (Sec. 4: random start within the traversable area in each episode)."""
+    H, W = m.shape
+    main = _largest_component((m >= 0) & (m <= 89.0))
+    inner = np.zeros_like(main)
+    inner[2:-2, 2:-2] = [[main[y - 2:y + 3, x - 2:x + 3].all() for x in range(2, W - 2)]
+                         for y in range(2, H - 2)]
+    cand = np.argwhere(inner)
+    sy, sx = cand[int(rng.integers(len(cand)))]
+    return (int(sx), int(sy))

@@ -1,0 +1,269 @@
+"""Analyse a training run: curves, held-out evaluation, and a rollout movie of a checkpoint.
+
+    python -m exploration.analyze plot     runs/Nov29                 # training curves from episodes.csv
+    python -m exploration.analyze evaluate runs/Nov29 --maps 100-109  # return of checkpoint vs greedy baseline
+    python -m exploration.analyze movie    runs/Nov29 --map 100       # GIF of one rollout of the checkpoint
+
+Outputs go to <run>/analysis/. CPU only, so it does not compete with a GPU training run.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from .env import ExplorationEnv
+from .graph import Observation
+from .net import NetConfig, PolicyNet, collate
+from .params import Params
+from .policies import greedy_policy
+from .viz import plot_graph, render_T
+
+
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return np.nan
+
+
+def load_run(run: Path):
+    cfg = json.loads((run / "config.json").read_text())
+    net_cfg = NetConfig(**cfg["net"])
+    ck = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=False)
+    actor = PolicyNet(net_cfg)
+    actor.load_state_dict(ck["actor"])
+    actor.eval()
+    return cfg, net_cfg, actor, ck
+
+
+def read_episodes(run: Path):
+    with open(run / "episodes.csv") as f:
+        return list(csv.DictReader(f))
+
+
+# ---------------------------------------------------------------------------------------------
+def cmd_plot(run: Path, out: Path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    rows = read_episodes(run)
+    ep = np.arange(len(rows))
+    col = lambda k: np.array([_num(r.get(k)) for r in rows])
+    cov, succ, dec = col("coverage"), col("success"), col("decisions")
+    ret = col("return") if "return" in rows[0] else None
+    lq, lpi, H, al = col("loss_q"), col("loss_pi"), col("entropy"), col("alpha")
+    n_max, n_mean, sec, t_upd = col("n_max"), col("n_mean"), col("seconds"), col("t_update_s")
+    roll = lambda x, w=10: np.convolve(np.nan_to_num(x, nan=np.nanmean(x)), np.ones(w) / w, mode="same")
+
+    fig, ax = plt.subplots(3, 2, figsize=(13, 12))
+    a = ax[0, 0]
+    if ret is not None:
+        a.plot(ep, ret, ".", alpha=.4, label="episode return")
+        a.plot(ep, roll(ret), "k", label="10-episode mean")
+        a.legend()
+        a.set_title("Return per episode")
+    else:
+        a.text(.5, .5, "episode return not logged in this run\n(added to train.py after this run)",
+               ha="center", va="center", transform=a.transAxes)
+        a.set_title("Return per episode: not available")
+    a = ax[0, 1]
+    a.plot(ep, cov, ".", alpha=.4, label="coverage")
+    a.plot(ep, roll(cov), "k", label="10-episode mean")
+    a.plot(ep[succ == 1], cov[succ == 1], "g*", ms=10, label="reached 95 %")
+    a.axhline(.95, ls="--", c="gray")
+    a.set_ylim(0, 1); a.legend(); a.set_title("Coverage per episode")
+    a = ax[1, 0]
+    a.plot(ep, dec, ".", alpha=.5)
+    a.set_title("Decisions per episode (128 = time-out)")
+    a = ax[1, 1]
+    a.plot(ep, lq, label="loss_q"); a.plot(ep, lpi, label="loss_pi")
+    a.set_yscale("symlog"); a.legend(); a.set_title("Losses (mean over episode's updates)")
+    a = ax[2, 0]
+    a.plot(ep, H, label="entropy"); a.plot(ep, al, label="alpha")
+    a.legend(); a.set_title("Policy entropy and temperature")
+    a = ax[2, 1]
+    a.plot(ep, n_max, label="largest graph in episode"); a.plot(ep, n_mean, label="mean graph size")
+    a.axhline(Params().max_nodes, c="r", ls="--", label=f"node cap {Params().max_nodes}")
+    a.legend(); a.set_title("Graph size")
+    fig.suptitle(f"{run.name}: {len(rows)} episodes")
+    fig.tight_layout()
+    out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / "training.png", dpi=110)
+
+    fig, a = plt.subplots(figsize=(8, 4))
+    a.plot(ep, sec, ".", alpha=.5, label="episode seconds")
+    a.plot(ep, t_upd, ".", alpha=.5, label="update seconds")
+    a.plot(ep, sec - t_upd, ".", alpha=.5, label="act + env seconds")
+    a.legend(); a.set_title("Time per episode")
+    fig.tight_layout(); fig.savefig(out / "timing.png", dpi=110)
+    print("wrote", out / "training.png", out / "timing.png")
+
+
+# ---------------------------------------------------------------------------------------------
+def rollout(actor, map_seed, size, max_steps, greedy, rng, start=None):
+    """One episode. Returns list of per-decision dicts and the final env."""
+    env = ExplorationEnv(seed=map_seed, size=size)
+    if start is not None:
+        obs = env.reset(start)
+    else:
+        obs = env.graph.observation(env.pos)
+    steps = []
+    for k in range(max_steps):
+        g = env.graph
+        if greedy:
+            j = greedy_policy(g, obs.c)
+            probs = None
+        else:
+            batch = collate([obs], actor.cfg, "cpu")
+            with torch.no_grad():
+                _, p = actor.log_probs(batch)
+            p = p[0].numpy()
+            j = int(rng.choice(len(p), p=p / p.sum())) if p.sum() > 0 else None
+            probs = p
+        if j is None:
+            break
+        steps.append(dict(obs=obs, graph=g, pos=env.pos, action=j, probs=probs, T=env.T.copy(),
+                          coverage_before=env.coverage()))
+        nxt, info = env.step(j)
+        steps[-1]["reward"] = info["reward"]
+        steps[-1]["coverage_after"] = info["coverage"]
+        obs = nxt
+        if info["coverage"] >= 0.95:
+            break
+    return steps, env
+
+
+def cmd_evaluate(run: Path, out: Path, maps, max_steps: int):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    cfg, net_cfg, actor, ck = load_run(run)
+    rng = np.random.default_rng(0)
+    size = cfg["args"]["size"]
+    res = {"learned (sampled)": [], "greedy baseline": []}
+    for m in maps:
+        for name, greedy in [("learned (sampled)", False), ("greedy baseline", True)]:
+            steps, env = rollout(actor, m, size, max_steps, greedy, rng)
+            res[name].append(dict(map=m, ret=sum(s["reward"] for s in steps), cov=env.coverage(),
+                                  dec=len(steps)))
+            print(f"{name:18s} map {m:4d}: return {res[name][-1]['ret']:8.2f}  cov {res[name][-1]['cov']:.3f}"
+                  f"  decisions {res[name][-1]['dec']}", flush=True)
+
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "evaluation.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["policy", "map", "return", "coverage", "decisions"])
+        for name, rows in res.items():
+            for r in rows:
+                w.writerow([name, r["map"], f"{r['ret']:.3f}", f"{r['cov']:.4f}", r["dec"]])
+
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    x = np.arange(len(maps))
+    for i, (name, rows) in enumerate(res.items()):
+        ax[0].bar(x + (i - .5) * .4, [r["ret"] for r in rows], .4, label=name)
+        ax[1].bar(x + (i - .5) * .4, [r["cov"] for r in rows], .4, label=name)
+    for a in ax:
+        a.set_xticks(x); a.set_xticklabels([str(m) for m in maps]); a.set_xlabel("held-out map seed")
+    ax[0].set_ylabel("episode return (Sec. 3.3.3 reward)"); ax[0].legend()
+    ax[1].set_ylabel("coverage at end"); ax[1].axhline(.95, ls="--", c="gray")
+    fig.suptitle(f"{run.name}: last checkpoint (episode {ck['episode']}, {ck['n_updates']} updates) on unseen maps")
+    fig.tight_layout(); fig.savefig(out / "evaluation.png", dpi=110)
+    print("wrote", out / "evaluation.png")
+
+
+# ---------------------------------------------------------------------------------------------
+def cmd_movie(run: Path, out: Path, map_seed: int, max_steps: int, greedy: bool):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.animation import PillowWriter
+
+    cfg, net_cfg, actor, ck = load_run(run)
+    rng = np.random.default_rng(map_seed)
+    steps, env = rollout(actor, map_seed, cfg["args"]["size"], max_steps, greedy, rng)
+    p = Params()
+    trail = [s["pos"] for s in steps] + [env.pos]
+    out.mkdir(parents=True, exist_ok=True)
+    fig = plt.figure(figsize=(13, 4.8))
+    ax_map = fig.add_subplot(1, 3, 1)
+    ax_graph = fig.add_subplot(1, 3, 2)
+    ax_pi = fig.add_subplot(1, 3, 3)
+    writer = PillowWriter(fps=3)
+    name = out / f"rollout_map{map_seed}_{'greedy' if greedy else 'sampled'}.gif"
+    with writer.saving(fig, str(name), dpi=80):
+        for k, s in enumerate(steps + [None]):
+            for a in (ax_map, ax_graph, ax_pi):
+                a.clear()
+            T = (steps[-1]["T"] if s is None else s["T"])
+            g = steps[-1]["graph"] if s is None else s["graph"]
+            pos = env.pos if s is None else s["pos"]
+            ax_map.imshow(render_T(T, p.eps), origin="lower", interpolation="nearest")
+            tr = np.array(trail[:k + 1])
+            ax_map.plot(tr[:, 0], tr[:, 1], "r-", lw=1)
+            ax_map.plot(*pos, "r^", ms=9, mec="w")
+            ax_map.set_title("robot's map (blue = unknown)", fontsize=9)
+            ax_map.set_xticks([]); ax_map.set_yticks([])
+            plot_graph(ax_graph, g, T, p, robot=pos, title="graph: colour = utility u_i, red edge = unvisited")
+            if s is not None:
+                nb = s["obs"].N
+                ax_graph.plot(g.pos[nb, 0], g.pos[nb, 1], "o", mfc="none", mec="m", ms=12, mew=2)
+                ax_graph.plot(g.pos[s["action"], 0], g.pos[s["action"], 1], "*", c="m", ms=16)
+                if s["probs"] is not None:
+                    ax_pi.bar(range(len(nb)), s["probs"][nb], color=["m" if j == s["action"] else "gray" for j in nb])
+                    ax_pi.set_xticks(range(len(nb)))
+                    ax_pi.set_xticklabels([f"{g.u[j]:.2f}" for j in nb], fontsize=7)
+                    ax_pi.set_xlabel("neighbour utility u_j", fontsize=8)
+                    ax_pi.set_ylabel("pi(a = v_j | o_t)")
+                    ax_pi.set_ylim(0, 1)
+                    ax_pi.set_title(f"policy over N(c); chosen: {'greedy' if greedy else 'sampled'}", fontsize=9)
+                ret_so_far = sum(x["reward"] for x in steps[:k])
+            else:
+                ret_so_far = sum(x["reward"] for x in steps)
+                ax_pi.text(.5, .5, "end of rollout", ha="center", transform=ax_pi.transAxes)
+            cov_now = env.coverage() if s is None else s["coverage_before"]
+            fig.suptitle(f"{run.name}, map {map_seed}, decision {k}: coverage {cov_now:.2f}, "
+                         f"return so far {ret_so_far:.1f}", fontsize=10)
+            writer.grab_frame()
+    print("wrote", name, f"({len(steps)} decisions, final coverage {env.coverage():.3f})")
+
+
+def parse_maps(s: str):
+    if "-" in s:
+        a, b = s.split("-")
+        return list(range(int(a), int(b) + 1))
+    return [int(x) for x in s.split(",")]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("plot", "evaluate", "movie"):
+        s = sub.add_parser(name)
+        s.add_argument("run", type=Path)
+        s.add_argument("--out", type=Path, default=None)
+        if name == "evaluate":
+            s.add_argument("--maps", default="100-109", help="held-out map seeds, e.g. 100-109 or 1,5,9")
+            s.add_argument("--max-steps", type=int, default=128)
+        if name == "movie":
+            s.add_argument("--map", type=int, default=100, help="map seed to roll out on")
+            s.add_argument("--max-steps", type=int, default=128)
+            s.add_argument("--greedy", action="store_true", help="greedy instead of sampled actions")
+    a = ap.parse_args(argv)
+    out = a.out or (a.run / "analysis")
+    if a.cmd == "plot":
+        cmd_plot(a.run, out)
+    elif a.cmd == "evaluate":
+        cmd_evaluate(a.run, out, parse_maps(a.maps), a.max_steps)
+    else:
+        cmd_movie(a.run, out, a.map, a.max_steps, a.greedy)
+
+
+if __name__ == "__main__":
+    main()

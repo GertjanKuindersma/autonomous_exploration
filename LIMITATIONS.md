@@ -4,7 +4,7 @@ Each entry says what happens, what we know, and what is still open.
 
 ## 1. GPU out-of-memory with large graphs
 
-**Status:** observed once. Mitigated by a node cap; not yet verified on the GPU.
+**Status:** observed once. Mitigated by a node cap. The 100-episode GPU run (`runs/Nov29`) completed with the cap, with peak allocated memory of about 7.8 GB and reserved memory of about 8.9 GB, so the 16 GB limit was not reached in that run.
 
 **What happened.** On a 16 GB GPU with the paper's settings (batch 64, d = 128, 6 encoder layers), a training run ran out of memory after episode 21 (1807 gradient updates).
 
@@ -28,7 +28,7 @@ At 1600 nodes the attention matrices alone would exceed the card. The cap limits
 **Mitigation in the code.**
 - `Params.max_nodes = 600` (`exploration/params.py`). The paper's largest graph was 524 nodes, so the cap should not affect typical runs. It is not from the paper.
 - When the cap binds, frozen nodes are always kept, and new candidate nodes are added in row-major block order until the limit is reached. The rest are dropped and counted (`info["n_dropped"]`).
-- Memory is logged per update (`memory.csv`), per episode (`episodes.csv`), and as a full allocator summary (`memory_summary.txt`). On an out-of-memory error, `oom.txt` records the batch graph sizes and the allocator state.
+- Memory logging is on the `memory-logging` branch, not on `main`. On that branch, memory is logged per update (`memory.csv`), per episode (`episodes.csv`), and as a full allocator summary (`memory_summary.txt`). On an out-of-memory error, `oom.txt` records the batch graph sizes and the allocator state.
 
 **Open.**
 - Whether 600 nodes fits in 16 GB with the peak of the critic and actor passes. The new logs answer this.
