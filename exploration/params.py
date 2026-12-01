@@ -12,8 +12,8 @@ BLANK, TYPE_A, TYPE_B = 0, 1, 2
 class Params:
     eps: float = 89.0      # traversability threshold, Eq. (1)
     T_u: float = 0.8       # unknown-ratio threshold, Sec. 3.2.2
-    T_o: float = 0.4       # non-traversable-ratio threshold, Sec. 3.2.2
-    T_mu: float = 25.0     # mean-terrain threshold, Eq. (8)
+    T_o: float = 0.6       # non-traversable-ratio threshold, Sec. 3.2.2
+    T_mu: float = 40.0     # mean-terrain threshold, Eq. (8)
     T_beta: float = 8.0    # terrain-variation (MAD) threshold, Eq. (8)
     d_A: int = 4           # Type-A sampling interval [m], Sec. 3.2.4
     d_B: int = 2           # Type-B sampling interval [m]
