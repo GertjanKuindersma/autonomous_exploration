@@ -1,9 +1,9 @@
-"""Demo: greedy baseline on the synthetic world.  python -m exploration.demo --seed 0"""
+"""Demo: greedy baseline on the synthetic world.  python -m utility.demo --seed 0"""
 import numpy as np
 
-from .env import ExplorationEnv
-from .policies import greedy_policy
-from .viz import plot_graph, render_T
+from exploration.env import ExplorationEnv
+from exploration.policies import greedy_policy
+from exploration.viz import plot_graph, render_T
 
 
 def run_demo(seed=0, steps=150, out="demo.png"):

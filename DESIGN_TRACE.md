@@ -131,7 +131,7 @@ The LSDRL paper gives `a = 1/64`, but its code and ARiADNE's code use `1/16`. We
 
 ### 10.2 Why cov_scale = 50
 
-Measured over 768 decisions (greedy and uniform-random policies, 3 maps, `python -m exploration.reward_stats`):
+Measured over 768 decisions (greedy and uniform-random policies, 3 maps, `python -m utility.reward_stats`):
 
 | Policy | mean of unweighted r_info (n_obs / 25) | mean of r_cov (scaled by 50) |
 |---|---|---|
@@ -175,6 +175,6 @@ The LSDRL and ARiADNE finish bonus (`+20` when all utilities are zero) is not in
 - **Start rule (`exploration/terrain.py` `sample_start`).** The paper says "random position within the traversable area". Our rule draws a cell whose 5 × 5 neighbourhood lies in the largest traversable component, the same rule the map generator uses for its start. ASSUMPTION for the exact neighbourhood.
 - **Logging.** `episodes.csv` records `map_seed`, `start_x`, `start_y` and `return` per episode, so the mode can be checked from the output.
 
-**Why it matters.** A fixed map may make the policy overfit one scene. A new map every episode gives more variety, which may generalise better, but it departs from what the paper describes. The paper's generalisation check uses separate scenes, so the held-out evaluation (`python -m exploration.analyze evaluate`, maps 100–109 by default) is the comparable measure in either mode.
+**Why it matters.** A fixed map may make the policy overfit one scene. A new map every episode gives more variety, which may generalise better, but it departs from what the paper describes. The paper's generalisation check uses separate scenes, so the held-out evaluation (`python -m utility.analyze evaluate`, maps 100–109 by default) is the comparable measure in either mode.
 
 **Runs so far.** `runs/Nov29` was trained before the flag existed. Its `episodes.csv` has `map_seed` 0–99, so it used per-episode maps. Its `config.json` has no `map_mode` entry.

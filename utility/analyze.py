@@ -1,8 +1,8 @@
 """Analyse a training run: curves, held-out evaluation, and a rollout movie of a checkpoint.
 
-    python -m exploration.analyze plot     runs/Nov29                 # training curves from episodes.csv
-    python -m exploration.analyze evaluate runs/Nov29 --maps 100-109  # return of checkpoint vs greedy baseline
-    python -m exploration.analyze movie    runs/Nov29 --map 100       # GIF of one rollout of the checkpoint
+    python -m utility.analyze plot     runs/Nov29                 # training curves from episodes.csv
+    python -m utility.analyze evaluate runs/Nov29 --maps 100-109  # return of checkpoint vs greedy baseline
+    python -m utility.analyze movie    runs/Nov29 --map 100       # GIF of one rollout of the checkpoint
 
 Outputs go to <run>/analysis/. CPU only, so it does not compete with a GPU training run.
 """
@@ -16,12 +16,12 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .env import ExplorationEnv
-from .graph import Observation
-from .net import NetConfig, PolicyNet, collate
-from .params import Params
-from .policies import greedy_policy
-from .viz import plot_graph, render_T
+from exploration.env import ExplorationEnv
+from exploration.graph import Observation
+from exploration.net import NetConfig, PolicyNet, collate
+from exploration.params import Params
+from exploration.policies import greedy_policy
+from exploration.viz import plot_graph, render_T
 
 
 def _num(v):

@@ -1,6 +1,6 @@
 """Measure the reward terms over rollouts, to choose and justify the clip bounds.
 
-    python -m exploration.reward_stats --seeds 10 --size 64
+    python -m utility.reward_stats --seeds 10 --size 64
 
 Two behaviour policies are measured: greedy (best-utility unvisited neighbour) and uniform random over
 N(c). Reports per-term statistics, the raw total, and how often the clip changes the reward.
@@ -11,9 +11,9 @@ import argparse
 
 import numpy as np
 
-from .env import ExplorationEnv
-from .policies import greedy_policy
-from .reward import RewardConfig
+from exploration.env import ExplorationEnv
+from exploration.policies import greedy_policy
+from exploration.reward import RewardConfig
 
 TERMS = ["info", "terrain", "cov", "time", "rep", "fail"]
 
