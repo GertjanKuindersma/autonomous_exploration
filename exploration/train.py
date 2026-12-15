@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Command-line training run for the exploration policy (discrete SAC, Sec. 3.3).
 
     python -m exploration.train --episodes 3 --out runs/smoke           # quick check
@@ -14,6 +15,7 @@ Map mode (see DESIGN_TRACE.md section 11):
 
 Reward: Sec. 3.3.3 terms, see exploration/reward.py and DESIGN_TRACE.md section 10.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -33,19 +35,46 @@ from .terrain import sample_start
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", required=True, help="output directory for logs and checkpoint")
-    ap.add_argument("--episodes", type=int, default=300, help="number of training episodes (paper: 300)")
-    ap.add_argument("--seed", type=int, default=0, help="base seed (map seed in fixed mode)")
-    ap.add_argument("--size", type=int, default=64, help="map side in cells (paper: 64 m x 64 m)")
-    ap.add_argument("--max-steps", type=int, default=128, help="decisions per episode (Sec. 4)")
-    ap.add_argument("--coverage-goal", type=float, default=0.95, help="episode ends at this coverage (Sec. 4)")
-    ap.add_argument("--map-mode", choices=["fixed", "per-episode"], default=None,
-                    help="fixed: one map, random start per episode (paper). per-episode: new map each episode. "
-                         "Default: fixed with --paper, per-episode otherwise.")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--out", required=True, help="output directory for logs and checkpoint"
+    )
+    ap.add_argument(
+        "--episodes",
+        type=int,
+        default=300,
+        help="number of training episodes (paper: 300)",
+    )
+    ap.add_argument(
+        "--seed", type=int, default=0, help="base seed (map seed in fixed mode)"
+    )
+    ap.add_argument(
+        "--size", type=int, default=64, help="map side in cells (paper: 64 m x 64 m)"
+    )
+    ap.add_argument(
+        "--max-steps", type=int, default=128, help="decisions per episode (Sec. 4)"
+    )
+    ap.add_argument(
+        "--coverage-goal",
+        type=float,
+        default=0.95,
+        help="episode ends at this coverage (Sec. 4)",
+    )
+    ap.add_argument(
+        "--map-mode",
+        choices=["fixed", "per-episode"],
+        default=None,
+        help="fixed: one map, random start per episode (paper). per-episode: new map each episode. "
+        "Default: fixed with --paper, per-episode otherwise.",
+    )
     ap.add_argument("--device", default="cpu", help="cpu or cuda")
-    ap.add_argument("--paper", action="store_true",
-                    help="use the paper's sizes: d=128, 6 encoder layers, batch 64, buffer 2500, learn-start 1000")
+    ap.add_argument(
+        "--paper",
+        action="store_true",
+        help="use the paper's sizes: d=128, 6 encoder layers, batch 64, buffer 2500, learn-start 1000",
+    )
     # network
     ap.add_argument("--d", type=int, default=None)
     ap.add_argument("--enc-layers", type=int, default=None)
@@ -68,18 +97,54 @@ def make_configs(a) -> tuple[NetConfig, SACConfig]:
     if not a.paper:
         # small defaults for quick runs; --paper keeps the dataclass defaults above
         net = NetConfig(d=32, n_heads=4, n_enc_layers=2, ffn_dim=64)
-        sac = SACConfig(learn_start=64, batch_size=16, buffer_capacity=500, target_sync_every=10)
-    overrides_net = {k: v for k, v in dict(d=a.d, n_enc_layers=a.enc_layers, n_heads=a.heads).items() if v is not None}
-    overrides_sac = {k: v for k, v in dict(batch_size=a.batch_size, buffer_capacity=a.buffer,
-                                           learn_start=a.learn_start, target_sync_every=a.target_sync,
-                                           lr_actor=a.lr_actor, lr_critic=a.lr_critic,
-                                           lr_alpha=a.lr_alpha).items() if v is not None}
-    return dataclasses.replace(net, **overrides_net), dataclasses.replace(sac, **overrides_sac)
+        sac = SACConfig(
+            learn_start=64, batch_size=16, buffer_capacity=500, target_sync_every=10
+        )
+    overrides_net = {
+        k: v
+        for k, v in dict(d=a.d, n_enc_layers=a.enc_layers, n_heads=a.heads).items()
+        if v is not None
+    }
+    overrides_sac = {
+        k: v
+        for k, v in dict(
+            batch_size=a.batch_size,
+            buffer_capacity=a.buffer,
+            learn_start=a.learn_start,
+            target_sync_every=a.target_sync,
+            lr_actor=a.lr_actor,
+            lr_critic=a.lr_critic,
+            lr_alpha=a.lr_alpha,
+        ).items()
+        if v is not None
+    }
+    return dataclasses.replace(net, **overrides_net), dataclasses.replace(
+        sac, **overrides_sac
+    )
 
 
-EP_FIELDS = ["episode", "map_seed", "start_x", "start_y", "decisions", "coverage", "success", "return",
-             "updates", "loss_q", "loss_pi", "entropy", "alpha", "seconds",
-             "n_max", "n_mean", "dropped", "t_act_s", "t_env_s", "t_update_s"]
+EP_FIELDS = [
+    "episode",
+    "map_seed",
+    "start_x",
+    "start_y",
+    "decisions",
+    "coverage",
+    "success",
+    "return",
+    "updates",
+    "loss_q",
+    "loss_pi",
+    "entropy",
+    "alpha",
+    "seconds",
+    "n_max",
+    "n_mean",
+    "dropped",
+    "t_act_s",
+    "t_env_s",
+    "t_update_s",
+]
 
 
 def train(a) -> None:
@@ -88,19 +153,30 @@ def train(a) -> None:
     map_mode = a.map_mode or ("fixed" if a.paper else "per-episode")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "config.json").write_text(json.dumps(
-        dict(args=vars(a), map_mode=map_mode, net=dataclasses.asdict(net_cfg),
-             sac=dataclasses.asdict(sac_cfg), graph=dataclasses.asdict(params),
-             reward="exploration/reward.py RewardConfig()"), indent=2))
+    (out / "config.json").write_text(
+        json.dumps(
+            dict(
+                args=vars(a),
+                map_mode=map_mode,
+                net=dataclasses.asdict(net_cfg),
+                sac=dataclasses.asdict(sac_cfg),
+                graph=dataclasses.asdict(params),
+                reward="exploration/reward.py RewardConfig()",
+            ),
+            indent=2,
+        )
+    )
 
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     agent = DiscreteSAC(net_cfg, sac_cfg, device=a.device)
     buf = ReplayBuffer(sac_cfg.buffer_capacity, rng=rng)
     n_params = sum(p.numel() for p in agent.actor.parameters())
-    print(f"policy parameters: {n_params:,}  | learn_start={sac_cfg.learn_start} batch={sac_cfg.batch_size} "
-          f"buffer={sac_cfg.buffer_capacity} max_nodes={params.max_nodes} map_mode={map_mode} device={a.device}",
-          flush=True)
+    print(
+        f"policy parameters: {n_params:,}  | learn_start={sac_cfg.learn_start} batch={sac_cfg.batch_size} "
+        f"buffer={sac_cfg.buffer_capacity} max_nodes={params.max_nodes} map_mode={map_mode} device={a.device}",
+        flush=True,
+    )
 
     dropped_total = 0
     with open(out / "episodes.csv", "w", newline="") as f:
@@ -111,7 +187,9 @@ def train(a) -> None:
             if map_mode == "fixed":
                 map_seed = a.seed
                 env = ExplorationEnv(seed=map_seed, size=a.size)
-                start = sample_start(env.m_true, np.random.default_rng(a.seed + 10_000 + ep))
+                start = sample_start(
+                    env.m_true, np.random.default_rng(a.seed + 10_000 + ep)
+                )
                 obs = env.reset(start)
             else:
                 map_seed = a.seed + ep
@@ -144,25 +222,56 @@ def train(a) -> None:
                     break
             cov = env.coverage()
             # no updates before learn_start: log blanks, not NaN, so warm-up is not mistaken for divergence
-            mean = {k: float(np.mean([s[k] for s in ep_stats])) if ep_stats else None
-                    for k in ("loss_q", "loss_pi", "entropy", "alpha")}
+            mean = {
+                k: float(np.mean([s[k] for s in ep_stats])) if ep_stats else None
+                for k in ("loss_q", "loss_pi", "entropy", "alpha")
+            }
             fmt = lambda v, spec: format(v, spec) if v is not None else "-"
-            log.writerow([ep, map_seed, start[0], start[1], steps, f"{cov:.4f}", int(success),
-                          f"{ep_return:.3f}", agent.n_updates,
-                          fmt(mean['loss_q'], '.6g'), fmt(mean['loss_pi'], '.6g'), fmt(mean['entropy'], '.4f'),
-                          fmt(mean['alpha'], '.4f'), f"{time.time() - t0:.1f}",
-                          max(n_seen), f"{np.mean(n_seen):.1f}", dropped_total,
-                          f"{t_act:.2f}", f"{t_env:.2f}", f"{t_upd:.2f}"])
+            log.writerow(
+                [
+                    ep,
+                    map_seed,
+                    start[0],
+                    start[1],
+                    steps,
+                    f"{cov:.4f}",
+                    int(success),
+                    f"{ep_return:.3f}",
+                    agent.n_updates,
+                    fmt(mean["loss_q"], ".6g"),
+                    fmt(mean["loss_pi"], ".6g"),
+                    fmt(mean["entropy"], ".4f"),
+                    fmt(mean["alpha"], ".4f"),
+                    f"{time.time() - t0:.1f}",
+                    max(n_seen),
+                    f"{np.mean(n_seen):.1f}",
+                    dropped_total,
+                    f"{t_act:.2f}",
+                    f"{t_env:.2f}",
+                    f"{t_upd:.2f}",
+                ]
+            )
             f.flush()
-            print(f"ep {ep:4d} map {map_seed:5d} steps {steps:3d} return {ep_return:7.2f} cov {cov:.3f} "
-                  f"{'OK ' if success else '   '} updates {agent.n_updates:6d} "
-                  f"N_max {max(n_seen):4d} "
-                  f"loss_q {fmt(mean['loss_q'], '.4g')} H {fmt(mean['entropy'], '.3f')} alpha {fmt(mean['alpha'], '.3f')} "
-                  f"t(act/env/upd) {t_act:.1f}/{t_env:.1f}/{t_upd:.1f}s "
-                  f"({time.time() - t0:.1f}s)", flush=True)
-            torch.save(dict(actor=agent.actor.state_dict(), q1=agent.q1.state_dict(),
-                            q2=agent.q2.state_dict(), log_alpha=agent.log_alpha.detach(),
-                            episode=ep, n_updates=agent.n_updates), out / "checkpoint.pt")
+            print(
+                f"ep {ep:4d} map {map_seed:5d} steps {steps:3d} return {ep_return:7.2f} cov {cov:.3f} "
+                f"{'OK ' if success else '   '} updates {agent.n_updates:6d} "
+                f"N_max {max(n_seen):4d} "
+                f"loss_q {fmt(mean['loss_q'], '.4g')} H {fmt(mean['entropy'], '.3f')} alpha {fmt(mean['alpha'], '.3f')} "
+                f"t(act/env/upd) {t_act:.1f}/{t_env:.1f}/{t_upd:.1f}s "
+                f"({time.time() - t0:.1f}s)",
+                flush=True,
+            )
+            torch.save(
+                dict(
+                    actor=agent.actor.state_dict(),
+                    q1=agent.q1.state_dict(),
+                    q2=agent.q2.state_dict(),
+                    log_alpha=agent.log_alpha.detach(),
+                    episode=ep,
+                    n_updates=agent.n_updates,
+                ),
+                out / "checkpoint.pt",
+            )
     print(f"done. logs and checkpoint in {out}", flush=True)
 
 

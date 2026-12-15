@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Hyper-parameters, each tagged with where it comes from. See DESIGN_TRACE.md for the full table.
 
 Tags
