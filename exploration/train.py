@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Command-line training run for the exploration policy (discrete SAC, Sec. 3.3).
 
     python -m exploration.train --episodes 3 --out runs/smoke           # quick check
