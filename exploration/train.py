@@ -94,6 +94,7 @@ def make_configs(a) -> tuple[NetConfig, SACConfig]:
     net = NetConfig()
     sac = SACConfig()
     if not a.paper:
+        print("WARNING: running a smaller network")
         # small defaults for quick runs; --paper keeps the dataclass defaults above
         net = NetConfig(d=32, n_heads=4, n_enc_layers=2, ffn_dim=64)
         sac = SACConfig(
@@ -169,6 +170,23 @@ def train(a) -> None:
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)
     agent = DiscreteSAC(net_cfg, sac_cfg, device=a.device)
+
+    print(
+        f"Creating SAC with {
+            json.dumps(
+                dict(
+                    args=vars(a),
+                    map_mode=map_mode,
+                    net=dataclasses.asdict(net_cfg),
+                    sac=dataclasses.asdict(sac_cfg),
+                    graph=dataclasses.asdict(params),
+                    reward='exploration/reward.py RewardConfig()',
+                ),
+                indent=2,
+            )
+        }"
+    )
+
     buf = ReplayBuffer(sac_cfg.buffer_capacity, rng=rng)
     n_params = sum(p.numel() for p in agent.actor.parameters())
     print(
