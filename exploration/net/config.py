@@ -33,7 +33,7 @@ class SACConfig:
     lr_critic: float = 1e-5  # [PAPER] Sec. 4 Adam, lr 1e-5 (both Q networks)
     lr_alpha: float = 1e-4  # [PAPER] Sec. 4 temperature learning rate 1e-4
     batch_size: int = 64  # [PAPER] Sec. 4
-    buffer_capacity: int = 2500  # [PAPER] Sec. 4 replay capacity # This seems low, which may explain the variance in the paper
+    buffer_capacity: int = 25000  # [PAPER] Sec. 4 replay capacity # This seems low, which may explain the variance in the paper
     learn_start: int = (
         1000  # [PAPER] Sec. 4 "updates began after more than 1000 samples"
     )
