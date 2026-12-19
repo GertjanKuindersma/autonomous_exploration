@@ -150,7 +150,7 @@ EP_FIELDS = [
 def train(a) -> None:
     net_cfg, sac_cfg = make_configs(a)
     params = Params()
-    map_mode = a.map_mode or ("fixed" if a.paper else "per-episode")
+    map_mode = "per-episode"
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "config.json").write_text(
