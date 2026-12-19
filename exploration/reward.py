@@ -17,9 +17,13 @@ from .nodes import extract_frontiers
 from .params import Params
 
 
+REWARD_TERMS = ("info", "terrain", "cov", "time", "rep", "fail")
+"""Keys of the weighted terms in RewardCalculator's `terms` dict (their sum is the raw reward)."""
+
+
 @dataclass(frozen=True)
 class RewardConfig:
-    sensor_radius: int = 8        # [PAPER-sim] sensor disc radius in cells (TerrainSim default)
+    sensor_radius: int = 8       # [PAPER-sim] sensor disc radius in cells (TerrainSim default)
     w_info: float = 2.5           # [PAPER] Sec. 3.3.3: information-gain coefficient 2.5
     w_other: float = 1.0          # [PAPER] Sec. 3.3.3: all other weights 1
     cov_scale: float = 50.0       # [ASSUMPTION] scales the coverage gain; see DESIGN_TRACE 10.2

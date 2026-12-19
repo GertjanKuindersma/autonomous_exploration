@@ -5,7 +5,9 @@
 
 Each run writes to --out:
     config.json       all settings used (resolved map mode included)
-    episodes.csv      one row per episode: return, coverage, decisions, losses, graph sizes, time per phase
+    episodes.csv      one row per episode: return, coverage, decisions, losses, graph sizes, time per phase,
+                      Q of the chosen actions (q_start, q_mean), and the return split into reward terms
+                      (ret_info, ret_terrain, ret_cov, ret_time, ret_rep, ret_fail, ret_clip)
     checkpoint.pt     actor, twin Q-networks, log_alpha (saved after every episode)
 
 Map mode (see DESIGN_TRACE.md section 11):
@@ -30,6 +32,7 @@ import torch
 from .env import ExplorationEnv
 from .net import DiscreteSAC, NetConfig, ReplayBuffer, SACConfig, Transition
 from .params import Params
+from .reward import REWARD_TERMS
 from .terrain import sample_start
 
 
@@ -144,6 +147,12 @@ EP_FIELDS = [
     "t_act_s",
     "t_env_s",
     "t_update_s",
+    # Q-value of the action taken: q_start at the first decision, q_mean over all decisions
+    "q_start",
+    "q_mean",
+    # return split into the summed reward terms; ret_clip = return - sum(raw terms), the effect of clip()
+    *[f"ret_{k}" for k in REWARD_TERMS],
+    "ret_clip",
 ]
 
 
@@ -215,9 +224,11 @@ def train(a) -> None:
                 start = env.pos
             ep_return, ep_stats, steps, success = 0.0, [], 0, False
             n_seen, t_act, t_env, t_upd = [], 0.0, 0.0, 0.0
+            q_taken, term_sum, clip_sum = [], {k: 0.0 for k in REWARD_TERMS}, 0.0
             for steps in range(1, a.max_steps + 1):
                 ta = time.perf_counter()
                 act = agent.act(obs)
+                q_taken.append(float(agent.q_min(obs)[act]))
                 t_act += time.perf_counter() - ta
                 te = time.perf_counter()
                 nxt, info = env.step(act)
@@ -225,6 +236,9 @@ def train(a) -> None:
                 n_seen.append(info["n_nodes"])
                 dropped_total += info["n_dropped"]
                 ep_return += info["reward"]
+                for k in REWARD_TERMS:
+                    term_sum[k] += info["reward_terms"][k]
+                clip_sum += info["reward"] - info["reward_terms"]["raw"]
                 done = info["coverage"] >= a.coverage_goal
                 buf.add(Transition(obs, act, info["reward"], nxt, done=done))
                 obs = nxt
@@ -266,6 +280,10 @@ def train(a) -> None:
                     f"{t_act:.2f}",
                     f"{t_env:.2f}",
                     f"{t_upd:.2f}",
+                    f"{q_taken[0]:.4f}",
+                    f"{np.mean(q_taken):.4f}",
+                    *[f"{term_sum[k]:.4f}" for k in REWARD_TERMS],
+                    f"{clip_sum:.4f}",
                 ]
             )
             f.flush()

@@ -88,6 +88,12 @@ class DiscreteSAC(nn.Module):
             return int(p.argmax(dim=-1)[0])
         return int(torch.multinomial(p[0], 1)[0])
 
+    @torch.no_grad()
+    def q_min(self, obs: Observation) -> torch.Tensor:
+        """min(Q1, Q2)(o, a) for every node a = v_j of the graph, shape (N,). Used for logging only."""
+        batch = collate([obs], self.net_cfg, self.device)
+        return torch.min(self.q1(batch), self.q2(batch))[0]
+
     # ---- learning --------------------------------------------------------------------
     def target_entropy(self, batch: GraphBatch) -> torch.Tensor:
         k = batch.nbr.sum(-1).clamp(min=1).float()

@@ -1,6 +1,6 @@
 """Analyse a training run: curves, held-out evaluation, and a rollout movie of a checkpoint.
 
-    python -m utility.analyze plot     runs/Nov29                 # training curves from episodes.csv
+    python -m utility.analyze plot     runs/Nov29                 # training curves from episodes.csv (+ returns.png)
     python -m utility.analyze evaluate runs/Nov29 --maps 100-109  # return of checkpoint vs greedy baseline
     python -m utility.analyze movie    runs/Nov29 --map 100       # GIF of one rollout of the checkpoint
 
@@ -22,6 +22,7 @@ from exploration.graph import Observation
 from exploration.net import NetConfig, PolicyNet, collate
 from exploration.params import Params
 from exploration.policies import greedy_policy
+from exploration.reward import REWARD_TERMS
 from exploration.viz import plot_graph, render_T
 
 
@@ -47,6 +48,87 @@ def read_episodes(run: Path):
         return list(csv.DictReader(f))
 
 
+def _roll(x, w=10):
+    """Centred moving mean over w episodes. NaN-aware, normalised at the edges, and works for runs
+    shorter than w (np.convolve 'same' would return the wrong length there)."""
+    x = np.asarray(x, dtype=float)
+    ok = np.isfinite(x)
+    cs = np.concatenate([[0.0], np.cumsum(np.where(ok, x, 0.0))])
+    cn = np.concatenate([[0], np.cumsum(ok)])
+    i = np.arange(len(x))
+    lo, hi = np.maximum(0, i - w // 2), np.minimum(len(x), i + w // 2 + 1)
+    num, den = cs[hi] - cs[lo], cn[hi] - cn[lo]
+    return np.where(den > 0, num / np.maximum(den, 1), np.nan)
+
+
+def plot_returns(rows, run: Path, out: Path):
+    """returns.png: episode return vs the Q-value of the chosen actions, and the return split into
+    the summed reward terms (plus the clip correction). Needs the columns that train.py writes
+    since the Q/term logging was added; older runs are skipped with a message."""
+    import matplotlib.pyplot as plt
+
+    if "q_start" not in rows[0] or f"ret_{REWARD_TERMS[0]}" not in rows[0]:
+        print(f"{run.name}: episodes.csv has no Q-value / reward-term columns, skipping returns.png")
+        return
+    col = lambda k: np.array([_num(r.get(k)) for r in rows])
+    ep = np.arange(len(rows))
+    ret, q0, qm, clip = col("return"), col("q_start"), col("q_mean"), col("ret_clip")
+    terms = {k: col(f"ret_{k}") for k in REWARD_TERMS}
+    half = len(rows) // 2
+
+    fig, ax = plt.subplots(2, 2, figsize=(13, 9))
+    a = ax[0, 0]
+    a.plot(ep, ret, ".", alpha=0.35, label="return (sum of clipped rewards)")
+    a.plot(ep, _roll(ret), "k", label="return, 10-episode mean")
+    a.plot(ep, q0, ".", alpha=0.35, c="C1", label="Q(s0, a0)")
+    a.plot(ep, _roll(q0), "C1", label="Q(s0, a0), 10-episode mean")
+    a.plot(ep, _roll(qm), "C2", label="mean Q(s_t, a_t), 10-episode mean")
+    a.set_xlabel("episode")
+    a.set_title("Return vs Q-value of the chosen actions")
+    a.legend(fontsize=8)
+
+    a = ax[0, 1]
+    sc = a.scatter(ret, q0, c=ep, cmap="viridis", s=12)
+    lim = [np.nanmin([ret, q0]), np.nanmax([ret, q0])]
+    a.plot(lim, lim, "k--", lw=1, label="Q = return")
+    a.set_xlabel("episode return")
+    a.set_ylabel("Q(s0, a0) at first decision")
+    a.set_title("Calibration: first-step Q vs realised return")
+    a.legend(fontsize=8)
+    fig.colorbar(sc, ax=a, label="episode")
+
+    a = ax[1, 0]
+    for k in REWARD_TERMS:
+        a.plot(ep, _roll(terms[k]), label=f"ret_{k}")
+    a.plot(ep, _roll(clip), ":", c="gray", label="ret_clip")
+    a.plot(ep, _roll(ret), "k", lw=1.5, label="return")
+    a.axhline(0, c="gray", lw=0.5)
+    a.set_xlabel("episode")
+    a.set_title("Return split into reward terms (10-episode mean)")
+    a.legend(fontsize=8, ncol=2)
+
+    a = ax[1, 1]
+    names = list(REWARD_TERMS) + ["clip", "return"]
+    series = [terms[k] for k in REWARD_TERMS] + [clip, ret]
+    x = np.arange(len(names))
+    for i, (lbl, sl) in enumerate([("first half", slice(0, half)), ("second half", slice(half, None))]):
+        means = [np.nanmean(s[sl]) for s in series]
+        stds = [np.nanstd(s[sl]) for s in series]
+        a.bar(x + (i - 0.5) * 0.4, means, 0.4, yerr=stds, capsize=2, label=lbl)
+    a.set_xticks(x)
+    a.set_xticklabels(names)
+    a.axhline(0, c="gray", lw=0.5)
+    a.set_ylabel("mean per episode (bar), std (whisker)")
+    a.set_title("Where the return comes from: first vs second half of training")
+    a.legend(fontsize=8)
+
+    fig.suptitle(f"{run.name}: return, Q-value and reward terms, {len(rows)} episodes")
+    fig.tight_layout()
+    out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / "returns.png", dpi=110)
+    print("wrote", out / "returns.png")
+
+
 # ---------------------------------------------------------------------------------------------
 def cmd_plot(run: Path, out: Path):
     import matplotlib
@@ -66,9 +148,7 @@ def cmd_plot(run: Path, out: Path):
         col("seconds"),
         col("t_update_s"),
     )
-    roll = lambda x, w=10: np.convolve(
-        np.nan_to_num(x, nan=np.nanmean(x)), np.ones(w) / w, mode="same"
-    )
+    roll = _roll
 
     fig, ax = plt.subplots(3, 2, figsize=(13, 12))
     a = ax[0, 0]
@@ -131,6 +211,7 @@ def cmd_plot(run: Path, out: Path):
     fig.tight_layout()
     fig.savefig(out / "timing.png", dpi=110)
     print("wrote", out / "training.png", out / "timing.png")
+    plot_returns(rows, run, out)
 
 
 # ---------------------------------------------------------------------------------------------
