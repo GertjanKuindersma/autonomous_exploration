@@ -1,0 +1,376 @@
+hpc-node02
+	Adding nVidia Cuda Toolkit 10.1
+	Adding miniconda3 25.7 to your environment
+'/local/904721' not found, creating !
+Gpu devices                 : 3
+Starting worker: 
+Creating SAC with {
+  "args": {
+    "out": "./out",
+    "episodes": 300,
+    "seed": 0,
+    "size": 64,
+    "max_steps": 128,
+    "coverage_goal": 0.95,
+    "map_mode": null,
+    "device": "cuda",
+    "paper": true,
+    "d": null,
+    "enc_layers": null,
+    "heads": null,
+    "batch_size": null,
+    "buffer": null,
+    "learn_start": null,
+    "target_sync": null,
+    "lr_actor": null,
+    "lr_critic": null,
+    "lr_alpha": null,
+    "updates_per_step": 1
+  },
+  "map_mode": "per-episode",
+  "net": {
+    "input_dim": 4,
+    "d": 128,
+    "n_heads": 4,
+    "n_enc_layers": 6,
+    "ffn_dim": 512,
+    "beta": 10.0,
+    "map_size": 64.0
+  },
+  "sac": {
+    "gamma": 1.0,
+    "lr_actor": 1e-05,
+    "lr_critic": 1e-05,
+    "lr_alpha": 0.0001,
+    "batch_size": 64,
+    "buffer_capacity": 25000,
+    "learn_start": 1000,
+    "target_sync_every": 100,
+    "init_alpha": 1.0,
+    "target_entropy_scale": 0.01
+  },
+  "graph": {
+    "eps": 89.0,
+    "T_u": 0.8,
+    "T_o": 0.6,
+    "T_mu": 40.0,
+    "T_beta": 8.0,
+    "d_A": 4,
+    "d_B": 2,
+    "d_min": 1.0,
+    "r_f": 12.0,
+    "r": 7.0,
+    "w_f": 0.5,
+    "w_s": 0.5,
+    "block": 9,
+    "half_window": 5,
+    "f_max": null,
+    "max_nodes": 600
+  },
+  "reward": "exploration/reward.py RewardConfig()"
+}
+policy parameters: 1,454,720  | learn_start=1000 batch=64 buffer=25000 max_nodes=600 map_mode=per-episode device=cuda
+ep    0 map     0 steps 128 return  -81.67 cov 0.464     updates      0 N_max  153 loss_q - H - alpha - t(act/env/upd) 10.7/3.0/0.0s (14.1s)
+ep    1 map     1 steps 128 return  -33.43 cov 0.533     updates      0 N_max  206 loss_q - H - alpha - t(act/env/upd) 1.7/3.8/0.0s (5.5s)
+ep    2 map     2 steps 128 return  -64.07 cov 0.413     updates      0 N_max  157 loss_q - H - alpha - t(act/env/upd) 1.6/3.4/0.0s (5.0s)
+ep    3 map     3 steps 128 return  -48.47 cov 0.440     updates      0 N_max  209 loss_q - H - alpha - t(act/env/upd) 1.7/4.1/0.0s (5.8s)
+ep    4 map     4 steps 128 return  -57.50 cov 0.455     updates      0 N_max  175 loss_q - H - alpha - t(act/env/upd) 1.6/3.9/0.0s (5.6s)
+ep    5 map     5 steps 128 return  -22.42 cov 0.633     updates      0 N_max  250 loss_q - H - alpha - t(act/env/upd) 1.7/3.1/0.0s (4.8s)
+ep    6 map     6 steps 128 return  -44.50 cov 0.467     updates      0 N_max  180 loss_q - H - alpha - t(act/env/upd) 1.6/3.5/0.0s (5.2s)
+/home/s2761106/.local/lib/python3.13/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+ep    7 map     7 steps 128 return  -18.80 cov 0.622     updates     25 N_max  227 loss_q 4.137 H 2.195 alpha 0.999 t(act/env/upd) 1.7/3.4/31.2s (36.3s)
+ep    8 map     8 steps 128 return   24.04 cov 0.680     updates    153 N_max  314 loss_q 2.244 H 2.106 alpha 0.991 t(act/env/upd) 1.7/5.6/14.2s (21.5s)
+ep    9 map     9 steps 128 return   17.15 cov 0.605     updates    281 N_max  287 loss_q 2.352 H 1.913 alpha 0.979 t(act/env/upd) 1.7/5.1/18.7s (25.5s)
+ep   10 map    10 steps 128 return   76.18 cov 0.937     updates    409 N_max  395 loss_q 4.322 H 1.817 alpha 0.968 t(act/env/upd) 1.8/7.4/20.4s (29.7s)
+ep   11 map    11 steps 128 return   51.92 cov 0.851     updates    537 N_max  282 loss_q 5.229 H 1.776 alpha 0.956 t(act/env/upd) 1.7/3.9/26.0s (31.6s)
+ep   12 map    12 steps 128 return   61.29 cov 0.851     updates    665 N_max  378 loss_q 4.602 H 1.761 alpha 0.945 t(act/env/upd) 1.7/7.1/25.9s (34.7s)
+ep   13 map    13 steps 128 return   62.31 cov 0.832     updates    793 N_max  293 loss_q 5.038 H 1.766 alpha 0.934 t(act/env/upd) 1.7/5.2/28.4s (35.3s)
+ep   14 map    14 steps 128 return   21.36 cov 0.748     updates    921 N_max  279 loss_q 6.339 H 1.764 alpha 0.922 t(act/env/upd) 1.7/5.1/28.1s (34.9s)
+ep   15 map    15 steps 128 return   54.64 cov 0.867     updates   1049 N_max  318 loss_q 6.441 H 1.753 alpha 0.911 t(act/env/upd) 1.7/6.7/28.2s (36.7s)
+ep   16 map    16 steps 128 return   62.74 cov 0.881     updates   1177 N_max  364 loss_q 6.429 H 1.775 alpha 0.900 t(act/env/upd) 1.8/8.9/27.1s (37.9s)
+ep   17 map    17 steps 128 return   71.54 cov 0.885     updates   1305 N_max  342 loss_q 8.038 H 1.756 alpha 0.889 t(act/env/upd) 1.7/7.5/27.8s (37.1s)
+ep   18 map    18 steps 128 return   51.98 cov 0.859     updates   1433 N_max  351 loss_q 9.004 H 1.740 alpha 0.878 t(act/env/upd) 1.8/7.5/28.0s (37.2s)
+ep   19 map    19 steps 128 return   66.58 cov 0.920     updates   1561 N_max  336 loss_q 9.375 H 1.743 alpha 0.867 t(act/env/upd) 1.7/6.9/27.8s (36.5s)
+ep   20 map    20 steps 128 return   78.88 cov 0.933     updates   1689 N_max  345 loss_q 9.722 H 1.744 alpha 0.856 t(act/env/upd) 1.8/6.4/27.5s (35.6s)
+ep   21 map    21 steps 128 return   78.79 cov 0.855     updates   1817 N_max  341 loss_q 11.51 H 1.726 alpha 0.846 t(act/env/upd) 1.7/7.4/27.5s (36.6s)
+ep   22 map    22 steps 128 return   63.68 cov 0.924     updates   1945 N_max  402 loss_q 11.67 H 1.720 alpha 0.835 t(act/env/upd) 1.8/9.0/28.4s (39.2s)
+ep   23 map    23 steps 128 return   63.23 cov 0.930     updates   2073 N_max  374 loss_q 11.56 H 1.722 alpha 0.825 t(act/env/upd) 1.8/7.9/28.5s (38.2s)
+ep   24 map    24 steps 128 return   53.63 cov 0.856     updates   2201 N_max  328 loss_q 12.9 H 1.703 alpha 0.815 t(act/env/upd) 1.8/6.8/29.1s (37.7s)
+ep   25 map    25 steps 128 return   67.82 cov 0.917     updates   2329 N_max  347 loss_q 13.86 H 1.694 alpha 0.804 t(act/env/upd) 1.7/6.5/28.8s (37.0s)
+ep   26 map    26 steps 128 return   65.78 cov 0.885     updates   2457 N_max  395 loss_q 14.53 H 1.703 alpha 0.795 t(act/env/upd) 1.7/7.7/29.0s (38.4s)
+ep   27 map    27 steps 128 return   41.19 cov 0.849     updates   2585 N_max  322 loss_q 15.15 H 1.677 alpha 0.785 t(act/env/upd) 1.8/7.5/29.5s (38.8s)
+ep   28 map    28 steps 128 return   51.39 cov 0.824     updates   2713 N_max  363 loss_q 13.83 H 1.690 alpha 0.775 t(act/env/upd) 1.8/8.9/29.0s (39.7s)
+ep   29 map    29 steps 128 return   62.11 cov 0.907     updates   2841 N_max  384 loss_q 15.08 H 1.705 alpha 0.765 t(act/env/upd) 1.8/8.1/29.3s (39.2s)
+ep   30 map    30 steps 128 return   73.06 cov 0.897     updates   2969 N_max  380 loss_q 16.38 H 1.708 alpha 0.756 t(act/env/upd) 1.8/9.2/29.3s (40.2s)
+ep   31 map    31 steps 128 return   50.75 cov 0.835     updates   3097 N_max  331 loss_q 14.51 H 1.704 alpha 0.746 t(act/env/upd) 1.8/7.4/29.6s (38.7s)
+ep   32 map    32 steps 128 return   57.66 cov 0.866     updates   3225 N_max  310 loss_q 16.31 H 1.702 alpha 0.737 t(act/env/upd) 1.7/6.4/29.1s (37.3s)
+ep   33 map    33 steps 128 return   23.73 cov 0.702     updates   3353 N_max  267 loss_q 18.29 H 1.689 alpha 0.728 t(act/env/upd) 1.8/6.1/29.2s (37.3s)
+ep   34 map    34 steps 128 return   77.61 cov 0.933     updates   3481 N_max  346 loss_q 18.67 H 1.669 alpha 0.718 t(act/env/upd) 1.8/7.2/29.2s (38.2s)
+ep   35 map    35 steps 128 return   38.24 cov 0.790     updates   3609 N_max  296 loss_q 19.37 H 1.673 alpha 0.710 t(act/env/upd) 1.7/6.0/29.3s (37.1s)
+ep   36 map    36 steps 128 return   63.41 cov 0.933     updates   3737 N_max  309 loss_q 17.01 H 1.669 alpha 0.701 t(act/env/upd) 1.8/5.9/29.6s (37.3s)
+ep   37 map    37 steps 128 return   63.73 cov 0.862     updates   3865 N_max  419 loss_q 17.86 H 1.664 alpha 0.692 t(act/env/upd) 1.8/9.5/29.4s (40.7s)
+ep   38 map    38 steps 128 return   44.59 cov 0.870     updates   3993 N_max  359 loss_q 15.74 H 1.653 alpha 0.683 t(act/env/upd) 1.8/8.7/31.2s (41.8s)
+ep   39 map    39 steps 128 return   48.91 cov 0.791     updates   4121 N_max  313 loss_q 15.82 H 1.663 alpha 0.675 t(act/env/upd) 1.8/7.7/30.2s (39.8s)
+ep   40 map    40 steps 128 return   54.40 cov 0.872     updates   4249 N_max  327 loss_q 14.69 H 1.659 alpha 0.666 t(act/env/upd) 1.8/6.8/30.4s (39.0s)
+ep   41 map    41 steps 128 return   34.47 cov 0.823     updates   4377 N_max  381 loss_q 16.39 H 1.642 alpha 0.658 t(act/env/upd) 1.8/9.8/30.4s (42.0s)
+ep   42 map    42 steps 128 return   65.94 cov 0.882     updates   4505 N_max  346 loss_q 15.57 H 1.628 alpha 0.650 t(act/env/upd) 1.8/8.5/30.7s (40.9s)
+ep   43 map    43 steps 120 return   75.74 cov 0.950 OK  updates   4625 N_max  349 loss_q 16.21 H 1.637 alpha 0.642 t(act/env/upd) 1.7/6.7/29.5s (38.0s)
+ep   44 map    44 steps 128 return   66.43 cov 0.892     updates   4753 N_max  325 loss_q 20.24 H 1.627 alpha 0.634 t(act/env/upd) 1.8/6.3/30.3s (38.4s)
+ep   45 map    45 steps 128 return   65.67 cov 0.849     updates   4881 N_max  358 loss_q 18.43 H 1.629 alpha 0.626 t(act/env/upd) 1.8/8.0/30.2s (40.0s)
+ep   46 map    46 steps 128 return   57.81 cov 0.917     updates   5009 N_max  377 loss_q 20.16 H 1.604 alpha 0.619 t(act/env/upd) 1.8/8.8/30.6s (41.2s)
+ep   47 map    47 steps 128 return   56.12 cov 0.859     updates   5137 N_max  331 loss_q 21.63 H 1.595 alpha 0.611 t(act/env/upd) 1.8/7.9/30.4s (40.1s)
+ep   48 map    48 steps 128 return   55.79 cov 0.889     updates   5265 N_max  402 loss_q 23.17 H 1.592 alpha 0.604 t(act/env/upd) 1.8/7.7/30.6s (40.2s)
+ep   49 map    49 steps 128 return   67.06 cov 0.884     updates   5393 N_max  381 loss_q 22.93 H 1.603 alpha 0.596 t(act/env/upd) 1.8/8.4/31.4s (41.6s)
+ep   50 map    50 steps 128 return   67.98 cov 0.901     updates   5521 N_max  364 loss_q 23.13 H 1.601 alpha 0.589 t(act/env/upd) 1.8/8.0/30.5s (40.3s)
+ep   51 map    51 steps 109 return   65.71 cov 0.952 OK  updates   5630 N_max  293 loss_q 19.92 H 1.609 alpha 0.582 t(act/env/upd) 1.4/5.1/25.9s (32.4s)
+ep   52 map    52 steps 128 return   48.83 cov 0.816     updates   5758 N_max  342 loss_q 20.75 H 1.583 alpha 0.575 t(act/env/upd) 1.8/6.6/30.7s (39.2s)
+ep   53 map    53 steps 128 return   69.79 cov 0.918     updates   5886 N_max  338 loss_q 22.25 H 1.566 alpha 0.568 t(act/env/upd) 1.8/6.9/30.7s (39.4s)
+ep   54 map    54 steps 128 return   64.79 cov 0.890     updates   6014 N_max  348 loss_q 23.63 H 1.559 alpha 0.561 t(act/env/upd) 1.8/8.6/30.1s (40.6s)
+ep   55 map    55 steps 128 return  -61.75 cov 0.667     updates   6142 N_max  242 loss_q 22.44 H 1.542 alpha 0.554 t(act/env/upd) 1.8/3.4/30.6s (35.8s)
+ep   56 map    56 steps 128 return   81.04 cov 0.922     updates   6270 N_max  318 loss_q 21.34 H 1.545 alpha 0.547 t(act/env/upd) 1.7/7.2/29.8s (38.7s)
+ep   57 map    57 steps 128 return   70.09 cov 0.945     updates   6398 N_max  358 loss_q 23.5 H 1.531 alpha 0.541 t(act/env/upd) 1.8/7.8/30.7s (40.4s)
+ep   58 map    58 steps 128 return   73.20 cov 0.936     updates   6526 N_max  367 loss_q 22.57 H 1.513 alpha 0.534 t(act/env/upd) 1.8/9.1/31.1s (42.0s)
+ep   59 map    59 steps 128 return   42.73 cov 0.849     updates   6654 N_max  321 loss_q 23.19 H 1.525 alpha 0.528 t(act/env/upd) 1.8/7.5/30.4s (39.8s)
+ep   60 map    60 steps 128 return -144.24 cov 0.446     updates   6782 N_max  166 loss_q 22.88 H 1.508 alpha 0.521 t(act/env/upd) 1.6/2.4/30.1s (34.1s)
+ep   61 map    61 steps 128 return   53.75 cov 0.901     updates   6910 N_max  361 loss_q 25.62 H 1.511 alpha 0.515 t(act/env/upd) 1.8/7.4/31.0s (40.2s)
+ep   62 map    62 steps 128 return   87.63 cov 0.927     updates   7038 N_max  347 loss_q 28.6 H 1.515 alpha 0.508 t(act/env/upd) 1.8/7.9/30.1s (39.8s)
+ep   63 map    63 steps 128 return   85.77 cov 0.951 OK  updates   7166 N_max  384 loss_q 27.92 H 1.506 alpha 0.502 t(act/env/upd) 1.8/8.8/30.0s (40.6s)
+ep   64 map    64 steps 128 return   63.13 cov 0.902     updates   7294 N_max  333 loss_q 27.92 H 1.499 alpha 0.496 t(act/env/upd) 1.8/7.4/29.9s (39.2s)
+ep   65 map    65 steps 128 return   62.00 cov 0.904     updates   7422 N_max  316 loss_q 26.59 H 1.512 alpha 0.490 t(act/env/upd) 1.8/6.9/30.2s (39.0s)
+ep   66 map    66 steps 128 return   61.86 cov 0.870     updates   7550 N_max  403 loss_q 28.19 H 1.498 alpha 0.484 t(act/env/upd) 1.8/10.6/30.2s (42.6s)
+ep   67 map    67 steps 128 return   64.35 cov 0.861     updates   7678 N_max  378 loss_q 28.29 H 1.498 alpha 0.478 t(act/env/upd) 1.8/9.1/31.7s (42.7s)
+ep   68 map    68 steps 128 return   58.86 cov 0.918     updates   7806 N_max  312 loss_q 28.94 H 1.500 alpha 0.472 t(act/env/upd) 1.8/6.6/31.2s (39.7s)
+ep   69 map    69 steps 128 return   59.32 cov 0.905     updates   7934 N_max  340 loss_q 29.03 H 1.488 alpha 0.466 t(act/env/upd) 1.8/7.3/31.6s (40.7s)
+ep   70 map    70 steps 128 return   74.76 cov 0.926     updates   8062 N_max  351 loss_q 29.22 H 1.515 alpha 0.460 t(act/env/upd) 1.8/6.7/30.6s (39.2s)
+ep   71 map    71 steps 128 return    9.56 cov 0.848     updates   8190 N_max  338 loss_q 28.98 H 1.507 alpha 0.454 t(act/env/upd) 1.8/6.6/30.9s (39.4s)
+ep   72 map    72 steps 128 return   49.46 cov 0.799     updates   8318 N_max  376 loss_q 36.52 H 1.508 alpha 0.449 t(act/env/upd) 1.8/9.6/30.6s (42.0s)
+ep   73 map    73 steps 128 return   69.37 cov 0.906     updates   8446 N_max  387 loss_q 32.15 H 1.525 alpha 0.443 t(act/env/upd) 1.8/10.0/30.7s (42.6s)
+ep   74 map    74 steps 128 return   77.57 cov 0.944     updates   8574 N_max  354 loss_q 29.65 H 1.521 alpha 0.437 t(act/env/upd) 1.8/6.0/31.3s (39.1s)
+ep   75 map    75 steps 115 return   90.11 cov 0.952 OK  updates   8689 N_max  329 loss_q 31.64 H 1.509 alpha 0.432 t(act/env/upd) 1.6/5.9/28.2s (35.7s)
+ep   76 map    76 steps 128 return   73.62 cov 0.899     updates   8817 N_max  367 loss_q 29.92 H 1.509 alpha 0.427 t(act/env/upd) 1.8/8.8/30.8s (41.5s)
+ep   77 map    77 steps 128 return   79.42 cov 0.939     updates   8945 N_max  363 loss_q 29.58 H 1.523 alpha 0.421 t(act/env/upd) 1.9/8.4/31.0s (41.3s)
+ep   78 map    78 steps 128 return   59.65 cov 0.885     updates   9073 N_max  266 loss_q 31.88 H 1.503 alpha 0.416 t(act/env/upd) 1.8/5.6/31.0s (38.4s)
+ep   79 map    79 steps 128 return   81.72 cov 0.950 OK  updates   9201 N_max  377 loss_q 30.17 H 1.525 alpha 0.411 t(act/env/upd) 1.8/9.2/31.1s (42.1s)
+ep   80 map    80 steps 128 return -123.26 cov 0.381     updates   9329 N_max  211 loss_q 30.79 H 1.518 alpha 0.406 t(act/env/upd) 1.9/3.7/31.0s (36.6s)
+ep   81 map    81 steps 128 return   72.96 cov 0.925     updates   9457 N_max  341 loss_q 30.39 H 1.509 alpha 0.400 t(act/env/upd) 1.8/6.9/31.2s (40.0s)
+ep   82 map    82 steps 119 return   99.56 cov 0.951 OK  updates   9576 N_max  328 loss_q 29.38 H 1.493 alpha 0.396 t(act/env/upd) 1.7/5.6/29.1s (36.4s)
+ep   83 map    83 steps 128 return   68.09 cov 0.871     updates   9704 N_max  420 loss_q 27.62 H 1.487 alpha 0.391 t(act/env/upd) 1.8/9.9/30.7s (42.5s)
+ep   84 map    84 steps 128 return   79.66 cov 0.915     updates   9832 N_max  416 loss_q 33.28 H 1.506 alpha 0.386 t(act/env/upd) 1.9/9.6/32.3s (43.8s)
+ep   85 map    85 steps 128 return   76.95 cov 0.915     updates   9960 N_max  381 loss_q 31.3 H 1.503 alpha 0.381 t(act/env/upd) 1.9/8.1/32.5s (42.5s)
+ep   86 map    86 steps 128 return   73.15 cov 0.913     updates  10088 N_max  270 loss_q 30.66 H 1.481 alpha 0.376 t(act/env/upd) 1.7/4.9/32.5s (39.1s)
+ep   87 map    87 steps 128 return   83.64 cov 0.897     updates  10216 N_max  420 loss_q 29.61 H 1.495 alpha 0.371 t(act/env/upd) 1.9/10.3/32.9s (45.1s)
+ep   88 map    88 steps 128 return   61.94 cov 0.864     updates  10344 N_max  375 loss_q 29.93 H 1.484 alpha 0.367 t(act/env/upd) 1.8/8.9/33.3s (44.1s)
+ep   89 map    89 steps 114 return   91.34 cov 0.952 OK  updates  10458 N_max  474 loss_q 30.88 H 1.478 alpha 0.362 t(act/env/upd) 1.7/9.9/29.3s (41.0s)
+ep   90 map    90 steps 128 return   72.91 cov 0.911     updates  10586 N_max  319 loss_q 30.4 H 1.496 alpha 0.358 t(act/env/upd) 1.8/6.1/34.5s (42.5s)
+ep   91 map    91 steps 128 return   84.24 cov 0.944     updates  10714 N_max  366 loss_q 34.41 H 1.496 alpha 0.354 t(act/env/upd) 1.8/7.0/35.0s (43.8s)
+ep   92 map    92 steps 128 return   59.71 cov 0.841     updates  10842 N_max  357 loss_q 33.76 H 1.486 alpha 0.349 t(act/env/upd) 1.8/7.8/35.3s (44.9s)
+ep   93 map    93 steps 128 return   65.85 cov 0.905     updates  10970 N_max  360 loss_q 30.49 H 1.495 alpha 0.345 t(act/env/upd) 1.8/6.9/35.4s (44.2s)
+ep   94 map    94 steps 128 return   83.56 cov 0.890     updates  11098 N_max  383 loss_q 30.96 H 1.492 alpha 0.340 t(act/env/upd) 1.8/8.0/35.0s (44.8s)
+ep   95 map    95 steps 128 return   55.84 cov 0.844     updates  11226 N_max  431 loss_q 33.64 H 1.502 alpha 0.336 t(act/env/upd) 1.8/8.8/35.2s (45.9s)
+ep   96 map    96 steps 128 return   79.70 cov 0.909     updates  11354 N_max  341 loss_q 31.46 H 1.487 alpha 0.332 t(act/env/upd) 1.8/7.9/36.5s (46.2s)
+ep   97 map    97 steps 121 return  101.19 cov 0.953 OK  updates  11475 N_max  364 loss_q 33.1 H 1.489 alpha 0.328 t(act/env/upd) 1.7/7.1/33.2s (42.1s)
+ep   98 map    98 steps 128 return   84.60 cov 0.933     updates  11603 N_max  326 loss_q 35.52 H 1.505 alpha 0.324 t(act/env/upd) 1.8/7.1/36.2s (45.1s)
+ep   99 map    99 steps 128 return   68.93 cov 0.877     updates  11731 N_max  353 loss_q 33.04 H 1.514 alpha 0.320 t(act/env/upd) 1.8/7.3/36.1s (45.3s)
+ep  100 map   100 steps 128 return   72.96 cov 0.887     updates  11859 N_max  386 loss_q 34.82 H 1.503 alpha 0.315 t(act/env/upd) 1.8/7.9/35.4s (45.2s)
+ep  101 map   101 steps 128 return   58.15 cov 0.853     updates  11987 N_max  299 loss_q 34.4 H 1.486 alpha 0.311 t(act/env/upd) 1.7/5.5/35.9s (43.1s)
+ep  102 map   102 steps 128 return  -31.66 cov 0.521     updates  12115 N_max  217 loss_q 36.59 H 1.474 alpha 0.308 t(act/env/upd) 1.8/5.6/35.5s (42.9s)
+ep  103 map   103 steps 128 return   98.22 cov 0.905     updates  12243 N_max  363 loss_q 35.66 H 1.473 alpha 0.304 t(act/env/upd) 1.8/7.2/35.5s (44.6s)
+ep  104 map   104 steps 128 return   56.25 cov 0.886     updates  12371 N_max  273 loss_q 31.99 H 1.462 alpha 0.300 t(act/env/upd) 1.8/5.3/35.9s (43.0s)
+ep  105 map   105 steps 128 return   50.14 cov 0.783     updates  12499 N_max  368 loss_q 36.75 H 1.454 alpha 0.296 t(act/env/upd) 1.8/8.6/35.9s (46.3s)
+ep  106 map   106 steps 128 return   25.56 cov 0.690     updates  12627 N_max  331 loss_q 32.82 H 1.438 alpha 0.292 t(act/env/upd) 1.8/8.2/34.8s (44.9s)
+ep  107 map   107 steps 128 return   62.66 cov 0.832     updates  12755 N_max  367 loss_q 33.97 H 1.433 alpha 0.289 t(act/env/upd) 1.8/7.6/35.4s (44.9s)
+ep  108 map   108 steps 128 return   36.91 cov 0.846     updates  12883 N_max  276 loss_q 33.36 H 1.426 alpha 0.285 t(act/env/upd) 1.7/5.0/34.9s (41.6s)
+ep  109 map   109 steps 128 return   33.78 cov 0.795     updates  13011 N_max  389 loss_q 33.43 H 1.425 alpha 0.282 t(act/env/upd) 1.8/6.9/34.5s (43.3s)
+ep  110 map   110 steps 128 return   56.86 cov 0.842     updates  13139 N_max  374 loss_q 35.05 H 1.435 alpha 0.278 t(act/env/upd) 1.8/7.1/35.5s (44.4s)
+ep  111 map   111 steps 128 return   46.54 cov 0.795     updates  13267 N_max  363 loss_q 35.59 H 1.430 alpha 0.275 t(act/env/upd) 1.7/5.9/35.5s (43.1s)
+ep  112 map   112 steps 128 return   74.32 cov 0.938     updates  13395 N_max  303 loss_q 36.49 H 1.419 alpha 0.271 t(act/env/upd) 1.8/5.3/34.7s (41.9s)
+ep  113 map   113 steps 128 return   75.49 cov 0.827     updates  13523 N_max  367 loss_q 31.11 H 1.431 alpha 0.268 t(act/env/upd) 1.7/5.8/34.2s (41.8s)
+ep  114 map   114 steps 128 return  -12.61 cov 0.527     updates  13651 N_max  242 loss_q 31.4 H 1.421 alpha 0.265 t(act/env/upd) 1.8/6.0/35.5s (43.5s)
+ep  115 map   115 steps 128 return   10.94 cov 0.564     updates  13779 N_max  302 loss_q 35.68 H 1.416 alpha 0.261 t(act/env/upd) 1.8/8.4/35.2s (45.4s)
+ep  116 map   116 steps 128 return   -9.43 cov 0.642     updates  13907 N_max  221 loss_q 33.31 H 1.407 alpha 0.258 t(act/env/upd) 1.8/4.5/35.7s (42.0s)
+ep  117 map   117 steps 128 return   50.75 cov 0.768     updates  14035 N_max  372 loss_q 31.2 H 1.400 alpha 0.255 t(act/env/upd) 1.8/8.2/34.7s (44.7s)
+ep  118 map   118 steps 128 return  -15.49 cov 0.547     updates  14163 N_max  395 loss_q 31.13 H 1.410 alpha 0.252 t(act/env/upd) 1.9/11.2/34.7s (47.8s)
+ep  119 map   119 steps 128 return   63.08 cov 0.883     updates  14291 N_max  284 loss_q 31.61 H 1.391 alpha 0.249 t(act/env/upd) 1.8/4.8/34.5s (41.1s)
+ep  120 map   120 steps 128 return    5.75 cov 0.675     updates  14419 N_max  344 loss_q 32.02 H 1.392 alpha 0.246 t(act/env/upd) 1.7/5.5/34.7s (41.9s)
+ep  121 map   121 steps 128 return   41.17 cov 0.776     updates  14547 N_max  307 loss_q 32.85 H 1.359 alpha 0.243 t(act/env/upd) 1.8/6.2/34.7s (42.7s)
+ep  122 map   122 steps 128 return   29.13 cov 0.782     updates  14675 N_max  317 loss_q 30.57 H 1.361 alpha 0.240 t(act/env/upd) 1.8/6.2/34.7s (42.7s)
+ep  123 map   123 steps 128 return   -8.24 cov 0.751     updates  14803 N_max  347 loss_q 30.29 H 1.351 alpha 0.237 t(act/env/upd) 1.8/8.3/34.2s (44.4s)
+ep  124 map   124 steps 128 return   -9.04 cov 0.590     updates  14931 N_max  218 loss_q 27.99 H 1.348 alpha 0.234 t(act/env/upd) 1.7/4.6/34.6s (41.0s)
+ep  125 map   125 steps 128 return  -80.08 cov 0.281     updates  15059 N_max  157 loss_q 29.61 H 1.347 alpha 0.231 t(act/env/upd) 1.7/4.2/35.1s (41.0s)
+ep  126 map   126 steps 128 return  -57.13 cov 0.507     updates  15187 N_max  192 loss_q 29.39 H 1.346 alpha 0.228 t(act/env/upd) 1.8/4.2/34.9s (41.0s)
+ep  127 map   127 steps 128 return  -80.76 cov 0.311     updates  15315 N_max  191 loss_q 26.46 H 1.337 alpha 0.225 t(act/env/upd) 1.8/5.7/34.5s (42.1s)
+ep  128 map   128 steps 128 return    7.55 cov 0.674     updates  15443 N_max  283 loss_q 23.68 H 1.325 alpha 0.222 t(act/env/upd) 1.7/5.3/34.7s (41.8s)
+ep  129 map   129 steps 128 return   38.57 cov 0.727     updates  15571 N_max  279 loss_q 26.89 H 1.316 alpha 0.220 t(act/env/upd) 1.8/6.6/34.9s (43.4s)
+ep  130 map   130 steps 128 return   38.53 cov 0.798     updates  15699 N_max  291 loss_q 25.65 H 1.309 alpha 0.217 t(act/env/upd) 1.7/4.6/34.4s (40.8s)
+ep  131 map   131 steps 128 return   44.59 cov 0.830     updates  15827 N_max  291 loss_q 25.94 H 1.300 alpha 0.214 t(act/env/upd) 1.8/5.3/34.3s (41.5s)
+ep  132 map   132 steps 128 return   33.91 cov 0.774     updates  15955 N_max  334 loss_q 27.78 H 1.313 alpha 0.212 t(act/env/upd) 1.7/4.5/34.0s (40.2s)
+ep  133 map   133 steps 128 return   16.56 cov 0.746     updates  16083 N_max  362 loss_q 26.07 H 1.302 alpha 0.209 t(act/env/upd) 1.8/8.2/35.0s (45.1s)
+ep  134 map   134 steps 128 return  -29.08 cov 0.482     updates  16211 N_max  206 loss_q 22.58 H 1.297 alpha 0.207 t(act/env/upd) 1.8/5.1/34.9s (41.9s)
+ep  135 map   135 steps 128 return    3.65 cov 0.687     updates  16339 N_max  357 loss_q 24.69 H 1.283 alpha 0.204 t(act/env/upd) 1.8/7.2/33.8s (42.8s)
+ep  136 map   136 steps 128 return   57.18 cov 0.840     updates  16467 N_max  341 loss_q 25.63 H 1.283 alpha 0.202 t(act/env/upd) 1.8/6.7/34.0s (42.5s)
+ep  137 map   137 steps 128 return    9.00 cov 0.703     updates  16595 N_max  295 loss_q 23.85 H 1.267 alpha 0.199 t(act/env/upd) 1.8/7.6/34.7s (44.2s)
+ep  138 map   138 steps 128 return   44.43 cov 0.736     updates  16723 N_max  370 loss_q 21.69 H 1.261 alpha 0.197 t(act/env/upd) 1.8/8.2/34.2s (44.2s)
+ep  139 map   139 steps 128 return   46.52 cov 0.741     updates  16851 N_max  326 loss_q 21.4 H 1.252 alpha 0.194 t(act/env/upd) 1.8/7.0/33.8s (42.6s)
+ep  140 map   140 steps 128 return   28.95 cov 0.751     updates  16979 N_max  311 loss_q 22.84 H 1.244 alpha 0.192 t(act/env/upd) 1.8/6.2/34.7s (42.7s)
+ep  141 map   141 steps 128 return   14.12 cov 0.674     updates  17107 N_max  247 loss_q 19.93 H 1.221 alpha 0.190 t(act/env/upd) 1.7/5.5/34.4s (41.8s)
+ep  142 map   142 steps 128 return   25.01 cov 0.705     updates  17235 N_max  284 loss_q 19.54 H 1.222 alpha 0.187 t(act/env/upd) 1.8/4.8/34.5s (41.2s)
+ep  143 map   143 steps 128 return   76.07 cov 0.864     updates  17363 N_max  296 loss_q 18.89 H 1.197 alpha 0.185 t(act/env/upd) 1.8/6.1/34.1s (42.0s)
+ep  144 map   144 steps 128 return   38.70 cov 0.757     updates  17491 N_max  343 loss_q 20.86 H 1.201 alpha 0.183 t(act/env/upd) 1.7/6.4/33.6s (41.8s)
+ep  145 map   145 steps 128 return   26.39 cov 0.711     updates  17619 N_max  347 loss_q 21.44 H 1.213 alpha 0.181 t(act/env/upd) 1.8/6.4/33.9s (42.2s)
+ep  146 map   146 steps 128 return   81.79 cov 0.856     updates  17747 N_max  360 loss_q 19.55 H 1.167 alpha 0.178 t(act/env/upd) 1.8/7.4/34.1s (43.3s)
+ep  147 map   147 steps 128 return   78.20 cov 0.865     updates  17875 N_max  346 loss_q 19.64 H 1.171 alpha 0.176 t(act/env/upd) 1.8/7.4/34.3s (43.5s)
+ep  148 map   148 steps 128 return   88.88 cov 0.930     updates  18003 N_max  366 loss_q 19.58 H 1.173 alpha 0.174 t(act/env/upd) 1.7/5.0/34.3s (41.1s)
+ep  149 map   149 steps 128 return   43.67 cov 0.790     updates  18131 N_max  287 loss_q 19.13 H 1.166 alpha 0.172 t(act/env/upd) 1.7/4.5/34.3s (40.6s)
+ep  150 map   150 steps 128 return   53.20 cov 0.674     updates  18259 N_max  291 loss_q 19.95 H 1.141 alpha 0.170 t(act/env/upd) 1.8/5.6/34.3s (41.6s)
+ep  151 map   151 steps 128 return   69.70 cov 0.810     updates  18387 N_max  376 loss_q 18.54 H 1.136 alpha 0.168 t(act/env/upd) 1.8/8.9/34.0s (44.8s)
+ep  152 map   152 steps 128 return   60.92 cov 0.832     updates  18515 N_max  405 loss_q 18.7 H 1.142 alpha 0.166 t(act/env/upd) 1.8/8.2/34.6s (44.7s)
+ep  153 map   153 steps 128 return   78.65 cov 0.873     updates  18643 N_max  313 loss_q 18.42 H 1.126 alpha 0.164 t(act/env/upd) 1.8/6.3/34.6s (42.7s)
+ep  154 map   154 steps 128 return   62.56 cov 0.803     updates  18771 N_max  390 loss_q 18.13 H 1.111 alpha 0.162 t(act/env/upd) 1.7/7.7/34.3s (43.7s)
+ep  155 map   155 steps 128 return   70.96 cov 0.816     updates  18899 N_max  345 loss_q 17.66 H 1.108 alpha 0.160 t(act/env/upd) 1.8/6.5/34.8s (43.2s)
+ep  156 map   156 steps 128 return   29.74 cov 0.681     updates  19027 N_max  507 loss_q 16.67 H 1.105 alpha 0.158 t(act/env/upd) 1.8/12.3/34.1s (48.3s)
+ep  157 map   157 steps 128 return   86.42 cov 0.889     updates  19155 N_max  411 loss_q 16.55 H 1.110 alpha 0.156 t(act/env/upd) 1.8/8.2/35.3s (45.3s)
+ep  158 map   158 steps 128 return   81.70 cov 0.824     updates  19283 N_max  417 loss_q 15.31 H 1.102 alpha 0.154 t(act/env/upd) 1.8/7.8/35.5s (45.2s)
+ep  159 map   159 steps 128 return   81.18 cov 0.858     updates  19411 N_max  354 loss_q 14.81 H 1.090 alpha 0.153 t(act/env/upd) 1.8/6.3/35.9s (44.0s)
+ep  160 map   160 steps 128 return   57.73 cov 0.854     updates  19539 N_max  371 loss_q 15.13 H 1.082 alpha 0.151 t(act/env/upd) 1.8/6.8/36.1s (44.7s)
+ep  161 map   161 steps 128 return   82.33 cov 0.882     updates  19667 N_max  383 loss_q 15.31 H 1.074 alpha 0.149 t(act/env/upd) 1.8/8.2/36.0s (46.0s)
+ep  162 map   162 steps 128 return   76.35 cov 0.847     updates  19795 N_max  361 loss_q 14.89 H 1.047 alpha 0.147 t(act/env/upd) 1.7/6.0/35.8s (43.6s)
+ep  163 map   163 steps 128 return   83.19 cov 0.878     updates  19923 N_max  312 loss_q 14.9 H 1.039 alpha 0.145 t(act/env/upd) 1.8/5.4/35.2s (42.4s)
+ep  164 map   164 steps 128 return  105.38 cov 0.933     updates  20051 N_max  371 loss_q 14.16 H 1.031 alpha 0.144 t(act/env/upd) 1.8/8.0/36.1s (45.9s)
+ep  165 map   165 steps 128 return   37.51 cov 0.877     updates  20179 N_max  313 loss_q 14.04 H 1.023 alpha 0.142 t(act/env/upd) 1.8/4.6/34.8s (41.2s)
+ep  166 map   166 steps 128 return   83.35 cov 0.907     updates  20307 N_max  318 loss_q 12.85 H 1.007 alpha 0.140 t(act/env/upd) 1.8/6.4/36.8s (45.1s)
+ep  167 map   167 steps 128 return   85.33 cov 0.852     updates  20435 N_max  435 loss_q 12.18 H 0.998 alpha 0.139 t(act/env/upd) 1.8/10.2/34.9s (46.9s)
+ep  168 map   168 steps 128 return   91.96 cov 0.928     updates  20563 N_max  328 loss_q 12.51 H 0.984 alpha 0.137 t(act/env/upd) 1.8/6.8/36.2s (44.9s)
+ep  169 map   169 steps 128 return   96.13 cov 0.910     updates  20691 N_max  360 loss_q 12.84 H 0.981 alpha 0.135 t(act/env/upd) 1.8/6.8/36.0s (44.6s)
+ep  170 map   170 steps 128 return   89.08 cov 0.909     updates  20819 N_max  393 loss_q 14.11 H 0.977 alpha 0.134 t(act/env/upd) 1.8/10.0/35.4s (47.3s)
+ep  171 map   171 steps 128 return  101.90 cov 0.936     updates  20947 N_max  363 loss_q 12.68 H 0.957 alpha 0.132 t(act/env/upd) 1.8/7.8/36.5s (46.2s)
+ep  172 map   172 steps 128 return  107.40 cov 0.939     updates  21075 N_max  388 loss_q 13.36 H 0.941 alpha 0.131 t(act/env/upd) 1.8/7.2/35.1s (44.2s)
+ep  173 map   173 steps 128 return   95.61 cov 0.891     updates  21203 N_max  352 loss_q 12.96 H 0.960 alpha 0.129 t(act/env/upd) 1.8/7.3/35.0s (44.2s)
+ep  174 map   174 steps 128 return  108.15 cov 0.924     updates  21331 N_max  388 loss_q 13.08 H 0.938 alpha 0.128 t(act/env/upd) 1.7/7.3/35.6s (44.7s)
+ep  175 map   175 steps 128 return   83.36 cov 0.942     updates  21459 N_max  314 loss_q 12.74 H 0.933 alpha 0.126 t(act/env/upd) 1.8/6.9/34.9s (43.7s)
+ep  176 map   176 steps 128 return   86.07 cov 0.863     updates  21587 N_max  345 loss_q 12.67 H 0.920 alpha 0.125 t(act/env/upd) 1.8/7.5/35.7s (45.0s)
+ep  177 map   177 steps 128 return   53.72 cov 0.736     updates  21715 N_max  265 loss_q 12.03 H 0.910 alpha 0.123 t(act/env/upd) 1.8/5.4/35.8s (43.1s)
+ep  178 map   178 steps 128 return   97.70 cov 0.940     updates  21843 N_max  344 loss_q 12.29 H 0.898 alpha 0.122 t(act/env/upd) 1.8/6.2/35.8s (43.9s)
+ep  179 map   179 steps 128 return   80.05 cov 0.815     updates  21971 N_max  328 loss_q 13.03 H 0.884 alpha 0.120 t(act/env/upd) 1.8/7.7/36.3s (45.9s)
+ep  180 map   180 steps 115 return  113.96 cov 0.951 OK  updates  22086 N_max  341 loss_q 12.14 H 0.882 alpha 0.119 t(act/env/upd) 1.6/5.3/32.1s (38.9s)
+ep  181 map   181 steps 128 return   80.40 cov 0.915     updates  22214 N_max  370 loss_q 13.18 H 0.879 alpha 0.118 t(act/env/upd) 1.8/7.7/35.4s (45.0s)
+ep  182 map   182 steps 128 return   79.08 cov 0.822     updates  22342 N_max  307 loss_q 11.25 H 0.860 alpha 0.116 t(act/env/upd) 1.8/5.8/35.6s (43.3s)
+ep  183 map   183 steps 119 return  103.00 cov 0.957 OK  updates  22461 N_max  337 loss_q 11.54 H 0.867 alpha 0.115 t(act/env/upd) 1.6/5.5/33.6s (40.8s)
+ep  184 map   184 steps 128 return  104.02 cov 0.947     updates  22589 N_max  339 loss_q 12.73 H 0.850 alpha 0.114 t(act/env/upd) 1.8/5.6/36.2s (43.6s)
+ep  185 map   185 steps 128 return   85.71 cov 0.937     updates  22717 N_max  381 loss_q 11.96 H 0.851 alpha 0.112 t(act/env/upd) 1.8/7.9/35.1s (44.9s)
+ep  186 map   186 steps 128 return  108.47 cov 0.911     updates  22845 N_max  372 loss_q 11.24 H 0.819 alpha 0.111 t(act/env/upd) 1.8/8.0/36.4s (46.3s)
+ep  187 map   187 steps 128 return  102.50 cov 0.910     updates  22973 N_max  371 loss_q 11.73 H 0.818 alpha 0.110 t(act/env/upd) 1.9/8.3/35.9s (46.0s)
+ep  188 map   188 steps 127 return   91.27 cov 0.952 OK  updates  23100 N_max  285 loss_q 12.47 H 0.805 alpha 0.109 t(act/env/upd) 1.8/5.2/35.3s (42.4s)
+ep  189 map   189 steps 128 return   95.22 cov 0.903     updates  23228 N_max  337 loss_q 11.84 H 0.793 alpha 0.107 t(act/env/upd) 1.8/7.0/36.1s (45.0s)
+ep  190 map   190 steps 128 return   88.34 cov 0.839     updates  23356 N_max  353 loss_q 12.89 H 0.793 alpha 0.106 t(act/env/upd) 1.8/8.3/35.8s (46.0s)
+ep  191 map   191 steps 128 return    0.64 cov 0.798     updates  23484 N_max  284 loss_q 13.17 H 0.774 alpha 0.105 t(act/env/upd) 1.8/4.3/35.3s (41.4s)
+ep  192 map   192 steps 128 return   91.05 cov 0.880     updates  23612 N_max  402 loss_q 12.74 H 0.776 alpha 0.104 t(act/env/upd) 1.8/9.6/34.1s (45.6s)
+ep  193 map   193 steps 124 return  114.84 cov 0.959 OK  updates  23736 N_max  374 loss_q 14.43 H 0.766 alpha 0.102 t(act/env/upd) 1.7/6.8/35.4s (44.0s)
+ep  194 map   194 steps 128 return   98.04 cov 0.909     updates  23864 N_max  322 loss_q 13.58 H 0.756 alpha 0.101 t(act/env/upd) 1.8/5.5/35.3s (42.6s)
+ep  195 map   195 steps 128 return  104.11 cov 0.946     updates  23992 N_max  352 loss_q 14.7 H 0.740 alpha 0.100 t(act/env/upd) 1.8/6.9/36.0s (44.8s)
+ep  196 map   196 steps 128 return  112.60 cov 0.884     updates  24120 N_max  391 loss_q 12.78 H 0.738 alpha 0.099 t(act/env/upd) 1.8/9.1/35.9s (46.8s)
+ep  197 map   197 steps 128 return   86.24 cov 0.857     updates  24248 N_max  343 loss_q 13.58 H 0.746 alpha 0.098 t(act/env/upd) 1.8/8.1/35.6s (45.6s)
+ep  198 map   198 steps 128 return  113.50 cov 0.936     updates  24376 N_max  391 loss_q 13.39 H 0.746 alpha 0.097 t(act/env/upd) 1.8/8.3/34.4s (44.6s)
+ep  199 map   199 steps 128 return  113.42 cov 0.934     updates  24504 N_max  343 loss_q 13.22 H 0.744 alpha 0.095 t(act/env/upd) 1.8/7.6/35.5s (44.9s)
+ep  200 map   200 steps 128 return   98.22 cov 0.926     updates  24632 N_max  349 loss_q 12.12 H 0.732 alpha 0.094 t(act/env/upd) 1.8/7.2/35.4s (44.5s)
+ep  201 map   201 steps 128 return  111.35 cov 0.940     updates  24760 N_max  422 loss_q 11.41 H 0.734 alpha 0.093 t(act/env/upd) 1.8/10.5/35.9s (48.3s)
+ep  202 map   202 steps 128 return  109.67 cov 0.943     updates  24888 N_max  389 loss_q 13.6 H 0.731 alpha 0.092 t(act/env/upd) 1.8/8.0/35.6s (45.4s)
+ep  203 map   203 steps 117 return  116.65 cov 0.952 OK  updates  25005 N_max  366 loss_q 12.71 H 0.734 alpha 0.091 t(act/env/upd) 1.7/7.6/32.9s (42.3s)
+ep  204 map   204 steps 128 return  101.80 cov 0.948     updates  25133 N_max  428 loss_q 13.63 H 0.717 alpha 0.090 t(act/env/upd) 1.8/10.5/35.8s (48.1s)
+ep  205 map   205 steps 128 return   83.61 cov 0.851     updates  25261 N_max  389 loss_q 12.93 H 0.718 alpha 0.089 t(act/env/upd) 1.9/9.6/36.6s (48.1s)
+ep  206 map   206 steps 121 return  122.51 cov 0.953 OK  updates  25382 N_max  363 loss_q 13.35 H 0.704 alpha 0.088 t(act/env/upd) 1.7/7.0/35.0s (43.7s)
+ep  207 map   207 steps 128 return    0.97 cov 0.767     updates  25510 N_max  301 loss_q 12.77 H 0.711 alpha 0.087 t(act/env/upd) 1.8/5.3/35.6s (42.7s)
+ep  208 map   208 steps 128 return   92.45 cov 0.927     updates  25638 N_max  340 loss_q 12.13 H 0.699 alpha 0.086 t(act/env/upd) 1.8/6.5/37.5s (45.9s)
+ep  209 map   209 steps 128 return  104.36 cov 0.894     updates  25766 N_max  373 loss_q 12.61 H 0.686 alpha 0.085 t(act/env/upd) 1.8/8.3/36.1s (46.2s)
+ep  210 map   210 steps 115 return  109.87 cov 0.952 OK  updates  25881 N_max  315 loss_q 12.86 H 0.690 alpha 0.084 t(act/env/upd) 1.6/5.0/32.7s (39.5s)
+ep  211 map   211 steps 128 return  107.12 cov 0.943     updates  26009 N_max  357 loss_q 13.45 H 0.679 alpha 0.083 t(act/env/upd) 1.8/7.7/36.2s (45.8s)
+ep  212 map   212 steps 128 return   98.71 cov 0.933     updates  26137 N_max  378 loss_q 11.53 H 0.669 alpha 0.082 t(act/env/upd) 1.8/8.7/36.0s (46.5s)
+ep  213 map   213 steps 127 return  116.48 cov 0.955 OK  updates  26264 N_max  352 loss_q 13.33 H 0.662 alpha 0.081 t(act/env/upd) 1.8/6.9/35.8s (44.5s)
+ep  214 map   214 steps 128 return   77.84 cov 0.885     updates  26392 N_max  365 loss_q 12.05 H 0.646 alpha 0.080 t(act/env/upd) 1.8/7.5/35.9s (45.2s)
+ep  215 map   215 steps 128 return   98.39 cov 0.894     updates  26520 N_max  322 loss_q 11.01 H 0.664 alpha 0.079 t(act/env/upd) 1.8/6.8/35.2s (43.8s)
+ep  216 map   216 steps 128 return   73.99 cov 0.882     updates  26648 N_max  360 loss_q 12.79 H 0.642 alpha 0.078 t(act/env/upd) 1.8/7.2/37.0s (46.0s)
+ep  217 map   217 steps 128 return   90.11 cov 0.873     updates  26776 N_max  324 loss_q 11.87 H 0.635 alpha 0.077 t(act/env/upd) 1.8/6.5/35.8s (44.1s)
+ep  218 map   218 steps 128 return   72.87 cov 0.853     updates  26904 N_max  315 loss_q 11.46 H 0.627 alpha 0.076 t(act/env/upd) 1.8/5.9/35.3s (43.0s)
+ep  219 map   219 steps 128 return  106.63 cov 0.930     updates  27032 N_max  369 loss_q 11.67 H 0.614 alpha 0.075 t(act/env/upd) 1.8/7.6/35.7s (45.2s)
+ep  220 map   220 steps 118 return  102.59 cov 0.952 OK  updates  27150 N_max  346 loss_q 12.11 H 0.610 alpha 0.075 t(act/env/upd) 1.6/6.1/33.5s (41.2s)
+ep  221 map   221 steps 128 return   -6.38 cov 0.806     updates  27278 N_max  309 loss_q 12.19 H 0.607 alpha 0.074 t(act/env/upd) 1.8/5.3/36.0s (43.1s)
+ep  222 map   222 steps 128 return   99.47 cov 0.927     updates  27406 N_max  380 loss_q 11.96 H 0.606 alpha 0.073 t(act/env/upd) 1.9/8.7/35.2s (45.7s)
+ep  223 map   223 steps 128 return   93.10 cov 0.921     updates  27534 N_max  362 loss_q 12.7 H 0.593 alpha 0.072 t(act/env/upd) 1.8/8.1/36.1s (46.0s)
+ep  224 map   224 steps 128 return   85.77 cov 0.924     updates  27662 N_max  329 loss_q 12.54 H 0.616 alpha 0.071 t(act/env/upd) 1.8/7.0/36.2s (45.0s)
+ep  225 map   225 steps 123 return  109.82 cov 0.954 OK  updates  27785 N_max  371 loss_q 11.62 H 0.607 alpha 0.070 t(act/env/upd) 1.7/5.4/34.2s (41.4s)
+ep  226 map   226 steps 128 return  113.12 cov 0.951 OK  updates  27913 N_max  378 loss_q 12.89 H 0.586 alpha 0.070 t(act/env/upd) 1.8/7.5/36.5s (45.9s)
+ep  227 map   227 steps 126 return   99.23 cov 0.953 OK  updates  28039 N_max  323 loss_q 11.74 H 0.579 alpha 0.069 t(act/env/upd) 1.8/6.1/35.8s (43.7s)
+ep  228 map   228 steps 128 return  108.24 cov 0.929     updates  28167 N_max  379 loss_q 11.47 H 0.576 alpha 0.068 t(act/env/upd) 1.8/8.5/35.6s (46.0s)
+ep  229 map   229 steps 124 return  110.00 cov 0.954 OK  updates  28291 N_max  343 loss_q 11.33 H 0.566 alpha 0.067 t(act/env/upd) 1.7/6.5/35.0s (43.3s)
+ep  230 map   230 steps 128 return  105.05 cov 0.940     updates  28419 N_max  378 loss_q 11.65 H 0.566 alpha 0.066 t(act/env/upd) 1.8/7.9/36.6s (46.3s)
+ep  231 map   231 steps 128 return   92.90 cov 0.887     updates  28547 N_max  348 loss_q 13.51 H 0.561 alpha 0.066 t(act/env/upd) 1.8/6.4/36.1s (44.3s)
+ep  232 map   232 steps 128 return   82.90 cov 0.877     updates  28675 N_max  316 loss_q 14.12 H 0.563 alpha 0.065 t(act/env/upd) 1.8/6.3/35.4s (43.6s)
+ep  233 map   233 steps 128 return   98.40 cov 0.930     updates  28803 N_max  372 loss_q 14.47 H 0.551 alpha 0.064 t(act/env/upd) 1.8/7.9/35.8s (45.6s)
+ep  234 map   234 steps 128 return  101.71 cov 0.943     updates  28931 N_max  341 loss_q 14.89 H 0.551 alpha 0.063 t(act/env/upd) 1.8/6.1/35.6s (43.5s)
+ep  235 map   235 steps  99 return  122.98 cov 0.954 OK  updates  29030 N_max  316 loss_q 14.19 H 0.537 alpha 0.063 t(act/env/upd) 1.4/4.4/27.1s (32.9s)
+ep  236 map   236 steps 128 return   29.48 cov 0.875     updates  29158 N_max  311 loss_q 16.58 H 0.536 alpha 0.062 t(act/env/upd) 1.8/4.5/36.7s (43.1s)
+ep  237 map   237 steps 128 return   87.43 cov 0.868     updates  29286 N_max  417 loss_q 14.39 H 0.535 alpha 0.061 t(act/env/upd) 1.9/9.7/35.8s (47.5s)
+ep  238 map   238 steps 128 return   93.67 cov 0.878     updates  29414 N_max  446 loss_q 15.77 H 0.518 alpha 0.061 t(act/env/upd) 1.8/9.8/36.9s (48.6s)
+ep  239 map   239 steps 128 return   58.39 cov 0.931     updates  29542 N_max  322 loss_q 16.07 H 0.532 alpha 0.060 t(act/env/upd) 1.8/4.9/35.7s (42.4s)
+ep  240 map   240 steps 128 return  104.23 cov 0.933     updates  29670 N_max  337 loss_q 14.41 H 0.519 alpha 0.059 t(act/env/upd) 1.7/6.3/35.7s (43.8s)
+ep  241 map   241 steps 128 return   63.19 cov 0.765     updates  29798 N_max  378 loss_q 12.22 H 0.519 alpha 0.059 t(act/env/upd) 1.8/8.5/35.2s (45.5s)
+ep  242 map   242 steps 125 return  113.00 cov 0.951 OK  updates  29923 N_max  339 loss_q 14.23 H 0.517 alpha 0.058 t(act/env/upd) 1.7/6.4/35.0s (43.2s)
+ep  243 map   243 steps 128 return   95.36 cov 0.917     updates  30051 N_max  290 loss_q 14.91 H 0.505 alpha 0.057 t(act/env/upd) 1.8/5.1/36.1s (43.0s)
+ep  244 map   244 steps 128 return  -55.67 cov 0.610     updates  30179 N_max  215 loss_q 12.39 H 0.519 alpha 0.057 t(act/env/upd) 1.7/2.7/37.3s (41.8s)
+ep  245 map   245 steps 128 return  116.06 cov 0.942     updates  30307 N_max  358 loss_q 15.42 H 0.493 alpha 0.056 t(act/env/upd) 1.7/5.5/35.8s (43.1s)
+ep  246 map   246 steps 128 return  102.40 cov 0.879     updates  30435 N_max  337 loss_q 13.75 H 0.490 alpha 0.055 t(act/env/upd) 1.8/6.3/35.1s (43.2s)
+ep  247 map   247 steps 128 return  109.25 cov 0.932     updates  30563 N_max  301 loss_q 14.6 H 0.493 alpha 0.055 t(act/env/upd) 1.8/6.2/36.8s (44.8s)
+ep  248 map   248 steps 128 return   90.88 cov 0.903     updates  30691 N_max  312 loss_q 14.1 H 0.483 alpha 0.054 t(act/env/upd) 1.7/5.8/35.5s (43.1s)
+ep  249 map   249 steps 128 return   77.66 cov 0.861     updates  30819 N_max  363 loss_q 14.83 H 0.477 alpha 0.053 t(act/env/upd) 1.8/7.6/36.9s (46.4s)
+ep  250 map   250 steps 128 return   99.86 cov 0.909     updates  30947 N_max  417 loss_q 14.36 H 0.483 alpha 0.053 t(act/env/upd) 1.8/8.5/35.9s (46.2s)
+ep  251 map   251 steps 128 return   96.83 cov 0.940     updates  31075 N_max  345 loss_q 18.33 H 0.465 alpha 0.052 t(act/env/upd) 1.8/7.8/36.3s (46.0s)
+ep  252 map   252 steps 128 return   83.45 cov 0.865     updates  31203 N_max  365 loss_q 16.04 H 0.468 alpha 0.051 t(act/env/upd) 1.8/7.7/36.4s (45.9s)
+ep  253 map   253 steps 128 return  112.52 cov 0.928     updates  31331 N_max  378 loss_q 15.7 H 0.471 alpha 0.051 t(act/env/upd) 1.8/8.0/36.7s (46.5s)
+ep  254 map   254 steps 128 return  103.71 cov 0.936     updates  31459 N_max  369 loss_q 17.8 H 0.473 alpha 0.050 t(act/env/upd) 1.8/6.5/35.4s (43.7s)
+ep  255 map   255 steps 128 return   86.94 cov 0.925     updates  31587 N_max  323 loss_q 19.6 H 0.462 alpha 0.050 t(act/env/upd) 1.8/6.0/36.7s (44.5s)
+ep  256 map   256 steps 122 return  119.13 cov 0.951 OK  updates  31709 N_max  355 loss_q 17.64 H 0.441 alpha 0.049 t(act/env/upd) 1.7/6.0/34.8s (42.6s)
+ep  257 map   257 steps 121 return  113.24 cov 0.951 OK  updates  31830 N_max  423 loss_q 15.72 H 0.450 alpha 0.049 t(act/env/upd) 1.7/7.4/34.9s (44.0s)
+ep  258 map   258 steps 128 return  103.83 cov 0.931     updates  31958 N_max  345 loss_q 15.1 H 0.444 alpha 0.048 t(act/env/upd) 1.8/6.8/36.9s (45.6s)
+ep  259 map   259 steps 128 return   66.48 cov 0.895     updates  32086 N_max  391 loss_q 15.67 H 0.459 alpha 0.047 t(act/env/upd) 1.8/7.7/36.1s (45.6s)
+ep  260 map   260 steps 128 return  109.59 cov 0.932     updates  32214 N_max  405 loss_q 15.12 H 0.447 alpha 0.047 t(act/env/upd) 1.8/8.5/35.4s (45.7s)
+ep  261 map   261 steps 122 return  126.69 cov 0.953 OK  updates  32336 N_max  364 loss_q 16.51 H 0.439 alpha 0.046 t(act/env/upd) 1.7/6.5/34.2s (42.4s)
+ep  262 map   262 steps 128 return   95.45 cov 0.900     updates  32464 N_max  378 loss_q 14.39 H 0.435 alpha 0.046 t(act/env/upd) 1.8/7.5/37.1s (46.6s)
+ep  263 map   263 steps 128 return   96.99 cov 0.908     updates  32592 N_max  313 loss_q 14.99 H 0.440 alpha 0.045 t(act/env/upd) 1.8/6.5/35.2s (43.5s)
+ep  264 map   264 steps 128 return  101.91 cov 0.911     updates  32720 N_max  373 loss_q 17.38 H 0.428 alpha 0.045 t(act/env/upd) 1.8/6.1/35.8s (43.7s)
+ep  265 map   265 steps 128 return  109.06 cov 0.940     updates  32848 N_max  364 loss_q 14.84 H 0.434 alpha 0.044 t(act/env/upd) 1.8/7.0/35.8s (44.6s)
+ep  266 map   266 steps 128 return   97.28 cov 0.944     updates  32976 N_max  356 loss_q 14.62 H 0.435 alpha 0.044 t(act/env/upd) 1.8/7.3/36.7s (45.8s)
+ep  267 map   267 steps 117 return  107.91 cov 0.956 OK  updates  33093 N_max  334 loss_q 17.95 H 0.434 alpha 0.043 t(act/env/upd) 1.6/5.3/32.7s (39.6s)
+ep  268 map   268 steps 128 return  102.31 cov 0.920     updates  33221 N_max  396 loss_q 16.96 H 0.419 alpha 0.043 t(act/env/upd) 1.8/9.1/36.1s (47.1s)
+ep  269 map   269 steps 128 return   55.34 cov 0.846     updates  33349 N_max  400 loss_q 15.63 H 0.421 alpha 0.042 t(act/env/upd) 1.8/7.3/36.5s (45.6s)
+ep  270 map   270 steps 128 return  103.33 cov 0.923     updates  33477 N_max  325 loss_q 17.79 H 0.406 alpha 0.042 t(act/env/upd) 1.7/5.4/36.5s (43.7s)
+ep  271 map   271 steps 128 return  103.81 cov 0.898     updates  33605 N_max  393 loss_q 15.6 H 0.421 alpha 0.041 t(act/env/upd) 1.8/7.7/35.6s (45.1s)
+ep  272 map   272 steps 128 return   98.18 cov 0.923     updates  33733 N_max  356 loss_q 15.95 H 0.402 alpha 0.041 t(act/env/upd) 1.8/7.0/36.0s (44.8s)
+ep  273 map   273 steps 128 return   90.53 cov 0.863     updates  33861 N_max  353 loss_q 17.32 H 0.393 alpha 0.040 t(act/env/upd) 1.8/5.9/36.1s (43.8s)
+ep  274 map   274 steps 128 return   93.02 cov 0.897     updates  33989 N_max  294 loss_q 15.15 H 0.401 alpha 0.040 t(act/env/upd) 1.8/5.2/35.4s (42.5s)
+ep  275 map   275 steps 128 return   90.75 cov 0.918     updates  34117 N_max  329 loss_q 14.31 H 0.404 alpha 0.039 t(act/env/upd) 1.7/5.8/36.0s (43.5s)
+ep  276 map   276 steps 128 return  100.17 cov 0.902     updates  34245 N_max  331 loss_q 16.75 H 0.389 alpha 0.039 t(act/env/upd) 1.8/6.4/36.7s (44.9s)
+ep  277 map   277 steps 128 return   94.31 cov 0.888     updates  34373 N_max  342 loss_q 15.73 H 0.394 alpha 0.038 t(act/env/upd) 1.8/7.4/36.1s (45.5s)
+ep  278 map   278 steps 128 return  100.10 cov 0.909     updates  34501 N_max  397 loss_q 17.69 H 0.399 alpha 0.038 t(act/env/upd) 1.8/7.8/35.8s (45.5s)
+ep  279 map   279 steps 128 return  113.19 cov 0.920     updates  34629 N_max  363 loss_q 14.9 H 0.383 alpha 0.037 t(act/env/upd) 1.8/8.5/36.3s (46.6s)
+ep  280 map   280 steps 128 return   45.43 cov 0.847     updates  34757 N_max  329 loss_q 14.04 H 0.387 alpha 0.037 t(act/env/upd) 1.8/5.8/35.6s (43.2s)
+ep  281 map   281 steps 123 return  122.19 cov 0.950 OK  updates  34880 N_max  318 loss_q 16.22 H 0.393 alpha 0.037 t(act/env/upd) 1.7/5.0/34.5s (41.3s)
+ep  282 map   282 steps 128 return   56.15 cov 0.801     updates  35008 N_max  301 loss_q 18.9 H 0.384 alpha 0.036 t(act/env/upd) 1.8/6.5/35.9s (44.2s)
+ep  283 map   283 steps 123 return  106.37 cov 0.951 OK  updates  35131 N_max  341 loss_q 13.44 H 0.405 alpha 0.036 t(act/env/upd) 1.7/6.1/34.2s (42.1s)
+ep  284 map   284 steps 128 return   95.70 cov 0.900     updates  35259 N_max  368 loss_q 21.12 H 0.383 alpha 0.035 t(act/env/upd) 1.8/7.3/35.1s (44.2s)
+ep  285 map   285 steps 117 return  108.74 cov 0.952 OK  updates  35376 N_max  364 loss_q 17.36 H 0.390 alpha 0.035 t(act/env/upd) 1.6/5.6/33.4s (40.7s)
+ep  286 map   286 steps 128 return  106.24 cov 0.942     updates  35504 N_max  381 loss_q 18.36 H 0.386 alpha 0.034 t(act/env/upd) 1.8/6.9/36.2s (45.0s)
+ep  287 map   287 steps 128 return   99.86 cov 0.947     updates  35632 N_max  336 loss_q 18.3 H 0.397 alpha 0.034 t(act/env/upd) 1.7/6.0/35.7s (43.4s)
+ep  288 map   288 steps 128 return  104.74 cov 0.949     updates  35760 N_max  357 loss_q 16.56 H 0.377 alpha 0.034 t(act/env/upd) 1.8/6.6/35.1s (43.4s)
+ep  289 map   289 steps 128 return  103.57 cov 0.921     updates  35888 N_max  355 loss_q 19.36 H 0.368 alpha 0.033 t(act/env/upd) 1.8/6.7/35.3s (43.8s)
+ep  290 map   290 steps 128 return  101.03 cov 0.891     updates  36016 N_max  338 loss_q 14.84 H 0.373 alpha 0.033 t(act/env/upd) 1.8/6.2/35.0s (43.1s)
+ep  291 map   291 steps 128 return  102.66 cov 0.880     updates  36144 N_max  390 loss_q 14.05 H 0.365 alpha 0.032 t(act/env/upd) 1.7/6.5/35.0s (43.3s)
+ep  292 map   292 steps 128 return   39.63 cov 0.581     updates  36272 N_max  420 loss_q 17.33 H 0.377 alpha 0.032 t(act/env/upd) 1.8/8.6/34.9s (45.4s)
+ep  293 map   293 steps 128 return  100.40 cov 0.882     updates  36400 N_max  436 loss_q 17.07 H 0.371 alpha 0.032 t(act/env/upd) 1.8/8.3/34.3s (44.4s)
+ep  294 map   294 steps 128 return  107.00 cov 0.945     updates  36528 N_max  323 loss_q 19.96 H 0.366 alpha 0.031 t(act/env/upd) 1.7/5.5/34.1s (41.4s)
+ep  295 map   295 steps 128 return  102.82 cov 0.920     updates  36656 N_max  406 loss_q 17.11 H 0.366 alpha 0.031 t(act/env/upd) 1.8/8.5/34.7s (45.1s)
+ep  296 map   296 steps 105 return  116.10 cov 0.950 OK  updates  36761 N_max  325 loss_q 18.12 H 0.366 alpha 0.031 t(act/env/upd) 1.4/4.5/28.4s (34.4s)
+ep  297 map   297 steps 128 return   98.09 cov 0.871     updates  36889 N_max  409 loss_q 17.24 H 0.364 alpha 0.030 t(act/env/upd) 1.8/8.1/35.4s (45.3s)
+ep  298 map   298 steps 128 return  110.12 cov 0.937     updates  37017 N_max  402 loss_q 15.49 H 0.345 alpha 0.030 t(act/env/upd) 1.8/8.3/35.0s (45.2s)
+ep  299 map   299 steps 128 return  108.35 cov 0.945     updates  37145 N_max  341 loss_q 21.9 H 0.343 alpha 0.030 t(act/env/upd) 1.8/7.2/34.5s (43.5s)
+done. logs and checkpoint in out
+'/local/904721' found and removing files.
