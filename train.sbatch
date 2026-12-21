@@ -4,7 +4,7 @@
 #SBATCH --gres=gpu:1                  # number of gpus 1, remove if you don't use gpu's
 #SBATCH --mem=1gb                     # Job memory request
 #SBATCH --mail-type=END,FAIL          # email status changes (NONE, BEGIN, END, FAIL, ALL)
-#SBATCH --time=1:00:00                # time limit 1h
+#SBATCH --time=5:00:00                # time limit 5h
 
 hostname
 
@@ -47,4 +47,3 @@ cd $ScratchDir
 python -m exploration.train --config configs/small.json --out ./out
 
 cp -r ./out ${SLURM_SUBMIT_DIR}/out-${SLURM_JOBID}
-cp -r ./runs ${SLURM_SUBMIT_DIR}/out-${SLURM_JOBID}
