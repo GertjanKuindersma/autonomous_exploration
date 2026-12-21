@@ -1,18 +1,21 @@
 """Command-line training run for the exploration policy (discrete SAC, Sec. 3.3).
 
-    python -m exploration.train --episodes 3 --out runs/smoke           # quick check
-    python -m exploration.train --episodes 300 --paper --out runs/paper # paper-sized network, fixed map
+    python -m exploration.train --config configs/small.json --out runs/small   # small network, quick
+    python -m exploration.train --config configs/paper.json --out runs/paper   # paper-sized network
+
+All settings come from the --config file (see exploration/settings.py and configs/). There are no
+overrides on the command line. To change a setting, copy a config file and edit the copy.
 
 Each run writes to --out:
-    config.json       all settings used (resolved map mode included)
+    config.json       the full settings used, copied from the config file (the file is the record)
     episodes.csv      one row per episode: return, coverage, decisions, losses, graph sizes, time per phase,
                       Q of the chosen actions (q_start, q_mean), and the return split into reward terms
                       (ret_info, ret_terrain, ret_cov, ret_time, ret_rep, ret_fail, ret_clip)
     checkpoint.pt     actor, twin Q-networks, log_alpha (saved after every episode)
 
-Map mode (see DESIGN_TRACE.md section 11):
-    fixed         one map (--seed) for all episodes, random start per episode. Paper Sec. 4.
-    per-episode   map seed+k in episode k, start from the map generator. Our default without --paper.
+Map mode (see DESIGN_TRACE.md section 11), set by run.map_mode in the config file:
+    fixed         one map (run.seed) for all episodes, random start per episode. Paper Sec. 4.
+    per-episode   map seed+k in episode k, start from the map generator.
 
 Reward: Sec. 3.3.3 terms, see exploration/reward.py and DESIGN_TRACE.md section 10.
 """
@@ -21,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import dataclasses
 import json
 import time
 from pathlib import Path
@@ -30,9 +32,9 @@ import numpy as np
 import torch
 
 from .env import ExplorationEnv
-from .net import DiscreteSAC, NetConfig, ReplayBuffer, SACConfig, Transition
-from .params import Params
+from .net import DiscreteSAC, ReplayBuffer, Transition
 from .reward import REWARD_TERMS
+from .settings import Settings, load
 from .terrain import sample_start
 
 
@@ -41,88 +43,28 @@ def build_parser() -> argparse.ArgumentParser:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument(
+        "--config", required=True, help="settings file, e.g. configs/small.json or configs/paper.json"
+    )
+    ap.add_argument(
         "--out", required=True, help="output directory for logs and checkpoint"
     )
-    ap.add_argument(
-        "--episodes",
-        type=int,
-        default=300,
-        help="number of training episodes (paper: 300)",
-    )
-    ap.add_argument(
-        "--seed", type=int, default=0, help="base seed (map seed in fixed mode)"
-    )
-    ap.add_argument(
-        "--size", type=int, default=64, help="map side in cells (paper: 64 m x 64 m)"
-    )
-    ap.add_argument(
-        "--max-steps", type=int, default=128, help="decisions per episode (Sec. 4)"
-    )
-    ap.add_argument(
-        "--coverage-goal",
-        type=float,
-        default=0.95,
-        help="episode ends at this coverage (Sec. 4)",
-    )
-    ap.add_argument(
-        "--map-mode",
-        choices=["fixed", "per-episode"],
-        default=None,
-        help="fixed: one map, random start per episode (paper). per-episode: new map each episode. "
-        "Default: fixed with --paper, per-episode otherwise.",
-    )
-    ap.add_argument("--device", default="cpu", help="cpu or cuda")
-    ap.add_argument(
-        "--paper",
-        action="store_true",
-        help="use the paper's sizes: d=128, 6 encoder layers, batch 64, buffer 2500, learn-start 1000",
-    )
-    # network
-    ap.add_argument("--d", type=int, default=None)
-    ap.add_argument("--enc-layers", type=int, default=None)
-    ap.add_argument("--heads", type=int, default=None)
-    # SAC
-    ap.add_argument("--batch-size", type=int, default=None)
-    ap.add_argument("--buffer", type=int, default=None)
-    ap.add_argument("--learn-start", type=int, default=None)
-    ap.add_argument("--target-sync", type=int, default=None)
-    ap.add_argument("--lr-actor", type=float, default=None)
-    ap.add_argument("--lr-critic", type=float, default=None)
-    ap.add_argument("--lr-alpha", type=float, default=None)
-    ap.add_argument("--updates-per-step", type=int, default=1)
     return ap
 
 
-def make_configs(a) -> tuple[NetConfig, SACConfig]:
-    net = NetConfig()
-    sac = SACConfig()
-    if not a.paper:
-        print("WARNING: running a smaller network")
-        # small defaults for quick runs; --paper keeps the dataclass defaults above
-        net = NetConfig(d=32, n_heads=4, n_enc_layers=2, ffn_dim=64)
-        sac = SACConfig(
-            learn_start=64, batch_size=16, buffer_capacity=500, target_sync_every=10
-        )
-    overrides_net = {
-        k: v
-        for k, v in dict(d=a.d, n_enc_layers=a.enc_layers, n_heads=a.heads).items()
-        if v is not None
-    }
-    overrides_sac = {
-        k: v
-        for k, v in dict(
-            batch_size=a.batch_size,
-            buffer_capacity=a.buffer,
-            learn_start=a.learn_start,
-            target_sync_every=a.target_sync,
-            lr_actor=a.lr_actor,
-            lr_critic=a.lr_critic,
-            lr_alpha=a.lr_alpha,
-        ).items()
-        if v is not None
-    }
-    return dataclasses.replace(net, **overrides_net), dataclasses.replace(
-        sac, **overrides_sac
+def resolve_device(name: str) -> str:
+    if name == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    return name
+
+
+def make_env(s: Settings, map_seed: int) -> ExplorationEnv:
+    # the graph and reward settings come from the config file, not from the module defaults
+    return ExplorationEnv(
+        seed=map_seed,
+        size=s.run.size,
+        params=s.graph,
+        sensor_radius=s.reward.sensor_radius,
+        reward_cfg=s.reward,
     )
 
 
@@ -157,50 +99,25 @@ EP_FIELDS = [
 
 
 def train(a) -> None:
-    net_cfg, sac_cfg = make_configs(a)
-    params = Params()
-    map_mode = "per-episode"
+    s: Settings = load(a.config)
+    r, sac_cfg = s.run, s.sac
+    device = resolve_device(r.device)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "config.json").write_text(
-        json.dumps(
-            dict(
-                args=vars(a),
-                map_mode=map_mode,
-                net=dataclasses.asdict(net_cfg),
-                sac=dataclasses.asdict(sac_cfg),
-                graph=dataclasses.asdict(params),
-                reward="exploration/reward.py RewardConfig()",
-            ),
-            indent=2,
-        )
+        json.dumps(dict(source=str(a.config), **s.to_dict()), indent=2)
     )
 
-    torch.manual_seed(a.seed)
-    rng = np.random.default_rng(a.seed)
-    agent = DiscreteSAC(net_cfg, sac_cfg, device=a.device)
-
-    print(
-        f"Creating SAC with {
-            json.dumps(
-                dict(
-                    args=vars(a),
-                    map_mode=map_mode,
-                    net=dataclasses.asdict(net_cfg),
-                    sac=dataclasses.asdict(sac_cfg),
-                    graph=dataclasses.asdict(params),
-                    reward='exploration/reward.py RewardConfig()',
-                ),
-                indent=2,
-            )
-        }"
-    )
+    torch.manual_seed(r.seed)
+    rng = np.random.default_rng(r.seed)
+    agent = DiscreteSAC(s.net, sac_cfg, device=device)
 
     buf = ReplayBuffer(sac_cfg.buffer_capacity, rng=rng)
     n_params = sum(p.numel() for p in agent.actor.parameters())
     print(
-        f"policy parameters: {n_params:,}  | learn_start={sac_cfg.learn_start} batch={sac_cfg.batch_size} "
-        f"buffer={sac_cfg.buffer_capacity} max_nodes={params.max_nodes} map_mode={map_mode} device={a.device}",
+        f"config {a.config}  | policy parameters: {n_params:,}  | d={s.net.d} enc_layers={s.net.n_enc_layers} "
+        f"learn_start={sac_cfg.learn_start} batch={sac_cfg.batch_size} buffer={sac_cfg.buffer_capacity} "
+        f"max_nodes={s.graph.max_nodes} map_mode={r.map_mode} device={device}",
         flush=True,
     )
 
@@ -208,24 +125,24 @@ def train(a) -> None:
     with open(out / "episodes.csv", "w", newline="") as f:
         log = csv.writer(f)
         log.writerow(EP_FIELDS)
-        for ep in range(a.episodes):
+        for ep in range(r.episodes):
             t0 = time.time()
-            if map_mode == "fixed":
-                map_seed = a.seed
-                env = ExplorationEnv(seed=map_seed, size=a.size)
+            if r.map_mode == "fixed":
+                map_seed = r.seed
+                env = make_env(s, map_seed)
                 start = sample_start(
-                    env.m_true, np.random.default_rng(a.seed + 10_000 + ep)
+                    env.m_true, np.random.default_rng(r.seed + 10_000 + ep)
                 )
                 obs = env.reset(start)
             else:
-                map_seed = a.seed + ep
-                env = ExplorationEnv(seed=map_seed, size=a.size)
+                map_seed = r.seed + ep
+                env = make_env(s, map_seed)
                 obs = env.graph.observation(env.pos)
                 start = env.pos
             ep_return, ep_stats, steps, success = 0.0, [], 0, False
             n_seen, t_act, t_env, t_upd = [], 0.0, 0.0, 0.0
             q_taken, term_sum, clip_sum = [], {k: 0.0 for k in REWARD_TERMS}, 0.0
-            for steps in range(1, a.max_steps + 1):
+            for steps in range(1, r.max_steps + 1):
                 ta = time.perf_counter()
                 act = agent.act(obs)
                 q_taken.append(float(agent.q_min(obs)[act]))
@@ -239,11 +156,11 @@ def train(a) -> None:
                 for k in REWARD_TERMS:
                     term_sum[k] += info["reward_terms"][k]
                 clip_sum += info["reward"] - info["reward_terms"]["raw"]
-                done = info["coverage"] >= a.coverage_goal
+                done = info["coverage"] >= r.coverage_goal
                 buf.add(Transition(obs, act, info["reward"], nxt, done=done))
                 obs = nxt
                 if len(buf) >= sac_cfg.learn_start:
-                    for _ in range(a.updates_per_step):
+                    for _ in range(r.updates_per_step):
                         batch = buf.sample(sac_cfg.batch_size)
                         tu = time.perf_counter()
                         ep_stats.append(agent.update(batch))

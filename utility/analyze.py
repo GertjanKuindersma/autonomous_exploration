@@ -33,6 +33,11 @@ def _num(v):
         return np.nan
 
 
+def run_settings(cfg: dict) -> dict:
+    """Run settings from config.json. Runs before the config-file change store them under 'args'."""
+    return cfg["run"] if "run" in cfg else cfg["args"]
+
+
 def load_run(run: Path):
     cfg = json.loads((run / "config.json").read_text())
     net_cfg = NetConfig(**cfg["net"])
@@ -215,8 +220,12 @@ def cmd_plot(run: Path, out: Path):
 
 
 # ---------------------------------------------------------------------------------------------
-def rollout(actor, map_seed, size, max_steps, greedy, rng, start=None):
-    """One episode. Returns list of per-decision dicts and the final env."""
+def rollout(actor, map_seed, size, max_steps, greedy, start=None):
+    """One episode. Returns list of per-decision dicts and the final env.
+
+    The action RNG is seeded from map_seed, so a given map gives the same sampled rollout
+    whether it is run from `evaluate` or `movie`."""
+    rng = np.random.default_rng(map_seed)
     env = ExplorationEnv(seed=map_seed, size=size)
     if start is not None:
         obs = env.reset(start)
@@ -264,12 +273,11 @@ def cmd_evaluate(run: Path, out: Path, maps, max_steps: int):
     import matplotlib.pyplot as plt
 
     cfg, net_cfg, actor, ck = load_run(run)
-    rng = np.random.default_rng(0)
-    size = cfg["args"]["size"]
+    size = run_settings(cfg)["size"]
     res = {"learned (sampled)": [], "greedy baseline": []}
     for m in maps:
         for name, greedy in [("learned (sampled)", False), ("greedy baseline", True)]:
-            steps, env = rollout(actor, m, size, max_steps, greedy, rng)
+            steps, env = rollout(actor, m, size, max_steps, greedy)
             res[name].append(
                 dict(
                     map=m,
@@ -324,8 +332,7 @@ def cmd_movie(run: Path, out: Path, map_seed: int, max_steps: int, greedy: bool)
     from matplotlib.animation import PillowWriter
 
     cfg, net_cfg, actor, ck = load_run(run)
-    rng = np.random.default_rng(map_seed)
-    steps, env = rollout(actor, map_seed, cfg["args"]["size"], max_steps, greedy, rng)
+    steps, env = rollout(actor, map_seed, run_settings(cfg)["size"], max_steps, greedy)
     p = Params()
     trail = [s["pos"] for s in steps] + [env.pos]
     out.mkdir(parents=True, exist_ok=True)

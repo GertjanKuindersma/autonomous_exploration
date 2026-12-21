@@ -1,0 +1,62 @@
+{
+  "run": {
+    "episodes": 100,
+    "seed": 0,
+    "size": 64,
+    "max_steps": 128,
+    "coverage_goal": 0.95,
+    "updates_per_step": 1,
+    "map_mode": "per-episode",
+    "device": "auto"
+  },
+  "net": {
+    "input_dim": 4,
+    "d": 32,
+    "n_heads": 4,
+    "n_enc_layers": 2,
+    "ffn_dim": 64,
+    "beta": 10.0,
+    "map_size": 64.0
+  },
+  "sac": {
+    "gamma": 1.0,
+    "lr_actor": 1e-05,
+    "lr_critic": 1e-05,
+    "lr_alpha": 0.0001,
+    "batch_size": 16,
+    "buffer_capacity": 500,
+    "learn_start": 64,
+    "target_sync_every": 10,
+    "init_alpha": 1.0,
+    "target_entropy_scale": 0.01
+  },
+  "graph": {
+    "eps": 89.0,
+    "T_u": 0.8,
+    "T_o": 0.6,
+    "T_mu": 40.0,
+    "T_beta": 8.0,
+    "d_A": 4,
+    "d_B": 2,
+    "d_min": 1.0,
+    "r_f": 12.0,
+    "r": 7.0,
+    "w_f": 0.5,
+    "w_s": 0.5,
+    "block": 9,
+    "half_window": 5,
+    "f_max": null,
+    "max_nodes": 600
+  },
+  "reward": {
+    "sensor_radius": 8,
+    "w_info": 2.5,
+    "w_other": 1.0,
+    "cov_scale": 50.0,
+    "time_div": 16.0,
+    "rep_penalty": 1.0,
+    "fail_penalty": 1.0,
+    "r_min": -5.0,
+    "r_max": 5.0
+  }
+}

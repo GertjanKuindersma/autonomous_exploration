@@ -44,7 +44,7 @@ echo "Starting worker: "
 cp -r ${SLURM_SUBMIT_DIR}/* $ScratchDir 
 cd $ScratchDir
 
-python -m exploration.train --out ./out --episodes 100 --device cuda
+python -m exploration.train --config configs/small.json --out ./out
 
 cp -r ./out ${SLURM_SUBMIT_DIR}/out-${SLURM_JOBID}
 cp -r ./runs ${SLURM_SUBMIT_DIR}/out-${SLURM_JOBID}
