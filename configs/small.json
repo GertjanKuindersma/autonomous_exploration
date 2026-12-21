@@ -26,7 +26,7 @@
     "batch_size": 64,
     "buffer_capacity": 25000,
     "learn_start": 1000,
-    "target_sync_every": 10,
+    "target_sync_every": 100,
     "init_alpha": 1.0,
     "target_entropy_scale": 0.01
   },
@@ -50,7 +50,7 @@
   },
   "reward": {
     "sensor_radius": 8,
-    "w_info": 3,
+    "w_info": 2,
     "w_other": 1.0,
     "cov_scale": 50.0,
     "time_div": 16.0,
