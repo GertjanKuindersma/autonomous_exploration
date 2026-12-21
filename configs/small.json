@@ -7,7 +7,7 @@
     "coverage_goal": 0.95,
     "updates_per_step": 1,
     "map_mode": "per-episode",
-    "device": "auto"
+    "device": "cuda"
   },
   "net": {
     "input_dim": 4,
@@ -23,9 +23,9 @@
     "lr_actor": 1e-05,
     "lr_critic": 1e-05,
     "lr_alpha": 0.0001,
-    "batch_size": 16,
-    "buffer_capacity": 500,
-    "learn_start": 64,
+    "batch_size": 64,
+    "buffer_capacity": 25000,
+    "learn_start": 1000,
     "target_sync_every": 10,
     "init_alpha": 1.0,
     "target_entropy_scale": 0.01
@@ -50,7 +50,7 @@
   },
   "reward": {
     "sensor_radius": 8,
-    "w_info": 2.5,
+    "w_info": 3,
     "w_other": 1.0,
     "cov_scale": 50.0,
     "time_div": 16.0,
